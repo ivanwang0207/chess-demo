@@ -54,6 +54,7 @@ const LANG_PL = (() => {
       gCentre: 'Postaw piona w centrum', gKnights: 'Wyprowadź oba skoczki', gBishop: 'Wyprowadź gońca', gCastle: 'Zrób roszadę',
       nCheck: 'Twój król jest szachowany. Odejdź królem, zasłoń go albo zbij atakującą figurę.', nDanger: 'Uważaj na {p:acc} na {sq}. Atakuje {by:nom} z {from}.', nGuarded: 'To pole jest bronione, ale wymiana będzie korzystna dla przeciwnika.', nLoose: 'Nic nie broni tego pola.', nWin: 'Przyjrzyj się: jedną z figur {foe:gen} można teraz zdobyć.',
       nCross: 'Przyjrzyj się: możesz teraz wygrać partię.', nClose: 'Uwaga! Pion na {sq} jest o krok od ostatniego rzędu. Zatrzymaj go teraz.', nWinPawn: 'Przyjrzyj się: możesz teraz zdobyć piona.', nRunner: 'Pilnuj piona na {sq}. Żaden twój pion go nie zatrzyma, więc użyj króla.', nFree: 'Twój pion na {sq} jest wolny: nie zatrzyma go żaden pion przeciwnika, tylko król.',
+      nRunnerAny: 'Pilnuj piona na {sq}. Żaden twój pion go nie zatrzyma, więc zablokuj go albo zbij inną figurą.', nFreeAny: 'Twój pion na {sq} jest wolny: nie zatrzyma go żaden pion przeciwnika. Broń go i posuwaj, gdy to bezpieczne.',
       hero: 'Naucz się szachów, ruch po ruchu', heroText: 'Krótkie lekcje na prawdziwej szachownicy, a potem partie z trenerem, który ostrzega przed błędem. Zaczynasz od zera.', heroStart: 'Start: {title}', heroGo: 'Kontynuuj: {title}', playGame: 'Zagraj partię', resume: 'Wróć do partii: {name}',
       progress: 'Ukończone kroki: {n} z {total}', ofN: '{n} z {total}', done: 'Gotowe', startTag: 'Start', scene: 'Figury szachowe stojące na szachownicy', canMove: 'Ruchy z pola d4: {p:nom}'
     },
@@ -90,6 +91,7 @@ const LANG_PL = (() => {
     course: {
       stages: {
         rules: { title: 'Poznaj zasady', text: 'Jak chodzą figury, czym jest szach i jak wygrać partię.' },
+        mini: { title: 'Gry na rozgrzewkę', text: 'Krótkie partie, w których za każdym razem dochodzi nowa figura, aż do pełnej szachownicy.' },
         openings: { title: 'Dobrze zacznij partię', text: 'Co zrobić w pierwszych dziesięciu ruchach, cztery pewne debiuty i pułapka, której każdy kiedyś próbuje.' },
         tactics: { title: 'Zdobywaj figury', text: 'Krótkie sztuczki, które rozstrzygają niemal każdą partię początkujących.' },
         play: { title: 'Graj prawdziwe partie', text: 'Najpierw kończ wygrane pozycje, a potem pokonaj czterech komputerowych rywali z trenerem u boku.' }
@@ -101,7 +103,10 @@ const LANG_PL = (() => {
         4: { name: 'Regent', title: 'Pokonaj Regenta', vs: 'Grasz z Regentem', text: 'Liczy kilka ruchów naprzód i gra najlepszy ruch.' }
       },
       games: {
-        pawns: { title: 'Bitwa pionów', sub: 'Twoja pierwsza partia: tylko króle i piony', tips: ['Wygrywa ten, czyj pion pierwszy dojdzie do ostatniego rzędu. Mat też wygrywa.', 'Zanim ruszysz pionem, sprawdź, czy pion przeciwnika nie może go zbić.', 'Szukaj piona, który nie ma pionów przeciwnika przed sobą ani na sąsiednich liniach. Taki pion może biec do końca.', 'Używaj króla. Potrafi zatrzymać piony przeciwnika i bronić własnych.'] }
+        pawns: { title: 'Bitwa pionów', sub: 'Twoja pierwsza partia: tylko króle i piony', tips: ['Wygrywa ten, czyj pion pierwszy dojdzie do ostatniego rzędu. Mat też wygrywa.', 'Zanim ruszysz pionem, sprawdź, czy pion przeciwnika nie może go zbić.', 'Szukaj piona, który nie ma pionów przeciwnika przed sobą ani na sąsiednich liniach. Taki pion może biec do końca.', 'Używaj króla. Potrafi zatrzymać piony przeciwnika i bronić własnych.'] },
+        knights: { title: 'Skoczki w grze', sub: 'Piony i po dwa skoczki', tips: ['Nadal wygrywa ten, czyj pion pierwszy dojdzie do ostatniego rzędu. Mat też wygrywa.', 'Prowadź skoczki w stronę centrum. Na brzegu mają dużo mniej pól.', 'Skoczek może zaatakować dwa cele naraz i nic nie stanie mu na drodze.', 'Skoczek jest wart trzy piony, więc nie oddawaj go za jednego.'] },
+        bishops: { title: 'Gońce w grze', sub: 'Piony, skoczki i gońce', tips: ['Nadal wygrywa ten, czyj pion pierwszy dojdzie do ostatniego rzędu. Mat też wygrywa.', 'Najpierw rusz pionem w centrum. To otworzy drogę gońcowi.', 'Przed każdym ruchem spójrz na przekątne: goniec przeciwnika może zbić z daleka.', 'Dwa gońce dobrze współpracują, bo każdy pilnuje pól innego koloru.'] },
+        rooks: { title: 'Wieże w grze', sub: 'Wszystkie figury oprócz hetmanów', tips: ['Nadal wygrywa ten, czyj pion pierwszy dojdzie do ostatniego rzędu. Mat też wygrywa.', 'Wyprowadź skoczki i gońce, a potem zrób roszadę. Król będzie bezpieczny, a wieża wejdzie do gry.', 'Stawiaj wieże na liniach bez pionów.', 'Masz wolnego piona? Postaw za nim wieżę i posuwaj go naprzód.'] }
       },
       drills: {
         'drill-rooks': { title: 'Mat dwiema wieżami', sub: 'Schodki przeciw uciekającemu królowi', tips: ['Jedną wieżą odetnij rząd, żeby król nie mógł wrócić.', 'Drugą wieżą daj szacha w następnym rzędzie. Król musi się cofnąć.', 'Zamieniaj wieże rolami, aż król znajdzie się na brzegu.', 'Gdy król zaatakuje wieżę, przesuń ją na drugi koniec tego samego rzędu.'] },

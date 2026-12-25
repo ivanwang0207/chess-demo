@@ -12,6 +12,7 @@ const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const STAGES = [
   { id: 'rules', title: 'Learn the rules', text: 'How each piece moves, what check means, and how a game is won.' },
+  { id: 'mini', title: 'Warm-up games', text: 'Short games that add one kind of piece at a time, until you are ready for the full board.' },
   { id: 'openings', title: 'Start a game well', text: 'What to do with your first ten moves, four openings you can rely on, and the trap everyone tries once.' },
   { id: 'tactics', title: 'Win material', text: 'The short tricks that decide almost every beginner game.' },
   { id: 'play', title: 'Play real games', text: 'Finish off won positions, then beat four computer opponents with a coach beside you.' }
@@ -308,9 +309,24 @@ const RIVALS = [
 // Short games with fewer pieces. "race" at the end of the position means: first pawn to reach the last row wins.
 const GAMES = [
   {
-    id: 'pawns', stage: 'rules', icon: 'wp', title: 'Pawn battle', sub: 'Your first game: only kings and pawns',
+    id: 'pawns', stage: 'mini', icon: 'wp', title: 'Pawn battle', sub: 'Your first game: only kings and pawns',
     fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1 race',
     tips: ['The first pawn to reach the last row wins. Checkmate wins too.', 'Before you push, check whether an enemy pawn could capture yours.', 'Look for a pawn with no enemy pawn in front of it or on the columns beside it. That one can run.', 'Use your king. He can stop enemy pawns and protect your own.']
+  },
+  {
+    id: 'knights', stage: 'mini', icon: 'wn', title: 'Knights join in', sub: 'Pawns and two knights each',
+    fen: '1n2k1n1/pppppppp/8/8/8/8/PPPPPPPP/1N2K1N1 w - - 0 1 race',
+    tips: ['The first pawn to reach the last row still wins, and so does checkmate.', 'Bring your knights toward the centre. On the edge they reach far fewer squares.', 'A knight can attack two things at once, and nothing can stand in its way.', 'A knight is worth three pawns, so do not give it away for one.']
+  },
+  {
+    id: 'bishops', stage: 'mini', icon: 'wb', title: 'Bishops join in', sub: 'Pawns, knights and bishops',
+    fen: '1nb1kbn1/pppppppp/8/8/8/8/PPPPPPPP/1NB1KBN1 w - - 0 1 race',
+    tips: ['The first pawn to reach the last row still wins, and so does checkmate.', 'Move a centre pawn first. That opens the way for a bishop.', 'Before every move, look along the diagonals: an enemy bishop can capture from far away.', 'Your two bishops work well together, because each one covers a different colour.']
+  },
+  {
+    id: 'rooks', stage: 'mini', icon: 'wr', title: 'Rooks join in', sub: 'Every piece except the queens',
+    fen: 'rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1 race',
+    tips: ['The first pawn to reach the last row still wins, and so does checkmate.', 'Bring out knights and bishops, then castle. Your king is safe and a rook joins the game.', 'Rooks belong on columns without pawns.', 'Got a free pawn? Put a rook behind it and push.']
   }
 ];
 
