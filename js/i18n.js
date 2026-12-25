@@ -8,7 +8,7 @@ const wordOf = (code, form) => LANGS[LANG].words[code === 'w' ? 'White' : code =
 const pc = type => (type === 'b' ? 'B' : type);
 
 function t(key, v = {}) {
-  const ui = LANGS[LANG].ui, text = (v.n === 1 && ui[key + '1']) || ui[key] || LANG_EN.ui[key];
+  const ui = LANGS[LANG].ui, text = (v.n === 1 && ui[key + '1']) || (key in ui ? ui : LANG_EN.ui)[key];
   return text.replace(/\{(\w+)(?::(\w+))?\}/g, (_, k, form) => {
     const low = k[0].toLowerCase() + k.slice(1), x = form ? wordOf(v[low], form) : String(v[low]);
     return k === low ? x : x[0].toUpperCase() + x.slice(1);

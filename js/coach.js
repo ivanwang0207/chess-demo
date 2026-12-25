@@ -72,7 +72,7 @@ function ChessCoach(rules, t, tList, pc) {
     const home = me === 'w' ? '1' : '8';
     if ((m.piece === 'n' || m.piece === 'b') && m.from[1] === home) return t('xDevelop', { p });
     if (m.piece === 'p' && ['d4', 'e4', 'd5', 'e5'].includes(m.to)) return t('xCentre');
-    if (m.piece === 'p' && g.log.length < 16 && 'de'.includes(m.to[0])) return t('xSupport');
+    if (m.piece === 'p' && g.full < 9 && 'de'.includes(m.to[0])) return t('xSupport');
     if (m.piece === 'r') return t('xRook');
     if (m.piece === 'k') return t('xKing');
     if (m.piece === 'p') return t('xPawn');

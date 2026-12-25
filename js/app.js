@@ -111,6 +111,8 @@ const APP = {
     document.getElementById('mark').innerHTML = pieceSvg('wn');
     document.getElementById('sound').onclick = () => { this.store.sound = !this.store.sound; this.save(); this.soundLabel(); this.sound('move'); };
     addEventListener('hashchange', () => this.route());
+    // A link to the page that is already open would do nothing, so load it again.
+    addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { e.preventDefault(); this.route(); } });
     this.route();
   }
 };
