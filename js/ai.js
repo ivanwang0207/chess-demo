@@ -40,7 +40,35 @@ function ChessAI(rules) {
       if (!bm && !bp && wm >= 500) score += edge(g.kb) * 14 - gap(g.kw, g.kb) * 9;
       if (!wm && !wp && bm >= 500) score -= edge(g.kw) * 14 - gap(g.kw, g.kb) * 9;
     }
-    return score * g.turn;
+    return (g.race ? score + racers(g) : score) * g.turn;
+  }
+
+  // Pawn battle: a pawn no enemy pawn can stop is worth more the closer it gets,
+  // and close to a win when the enemy king is too far away to catch it.
+  const RUN = [0, 220, 130, 80, 50, 30, 20];
+  const steps = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 4) - (b >> 4)));
+  function racers(g) {
+    const b = g.b;
+    let score = 0;
+    const eta = { 1: 99, [-1]: 99 };
+    for (let s = 16; s < 104; s++) {
+      if (s & 0x88) { s += 7; continue; }
+      const us = b[s];
+      if (us !== 1 && us !== -1) continue;
+      let clear = true, open = true;
+      for (let q = s + 16 * us; !(q & 0x88); q += 16 * us) {
+        if (b[q]) open = false;
+        if (b[q] === -us || (!((q - 1) & 0x88) && b[q - 1] === -us) || (!((q + 1) & 0x88) && b[q + 1] === -us)) { clear = false; break; }
+      }
+      if (!clear) continue;
+      const left = us > 0 ? 7 - (s >> 4) : s >> 4, moves = Math.min(left, 5);
+      score += us * RUN[left];
+      const goal = us > 0 ? 112 + (s & 7) : s & 7, k = us > 0 ? g.kb : g.kw;
+      const free = g.turn === us ? moves - 1 : moves;       // enemy king moves before the pawn arrives
+      if (open && Math.min(steps(k, goal), steps(k, goal - 16 * us)) > free) eta[us] = Math.min(eta[us], moves * 2 - (g.turn === us ? 1 : 0));
+    }
+    if (eta[1] !== eta[-1]) score += eta[1] < eta[-1] ? 700 - 20 * eta[1] : 20 * eta[-1] - 700;
+    return score;
   }
 
   let stopAt = 0, nodes = 0;
@@ -56,6 +84,7 @@ function ChessAI(rules) {
 
   function quiet(g, alpha, beta, ply) {
     tick();
+    if (g.won) return -MATE + ply;
     const stand = evaluate(g), us = g.turn;
     if (stand >= beta || ply > 24) return stand;
     if (stand > alpha) alpha = stand;
@@ -76,6 +105,7 @@ function ChessAI(rules) {
   const killers = [];
   function search(g, depth, alpha, beta, ply, pv) {
     tick();
+    if (g.won) { pv.length = 0; return -MATE + ply; }
     const us = g.turn, check = g.checked();
     if (check && ply < 14) depth++;
     if (depth <= 0) { pv.length = 0; return quiet(g, alpha, beta, ply); }

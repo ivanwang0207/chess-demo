@@ -18,8 +18,11 @@ function ChessRules() {
   class Chess {
     constructor(fen = START) { this.load(fen); }
 
+    // A seventh field "race" switches on the pawn battle rule: the first pawn to reach the last row wins.
     load(fen) {
-      const [rows, turn, castle, ep, half, full] = fen.trim().split(/\s+/);
+      const [rows, turn, castle, ep, half, full, rule] = fen.trim().split(/\s+/);
+      this.race = rule === 'race';
+      this.won = 0;
       this.b = new Int8Array(128);
       this.kw = -1; this.kb = -1;
       rows.split('/').forEach((row, i) => {
@@ -62,7 +65,7 @@ function ChessRules() {
       const c = (this.castle & 1 ? 'K' : '') + (this.castle & 2 ? 'Q' : '') + (this.castle & 4 ? 'k' : '') + (this.castle & 8 ? 'q' : '');
       return `${this.rowsFen()} ${this.turn > 0 ? 'w' : 'b'} ${c || '-'} ${this.ep >= 0 ? name(this.ep) : '-'}`;
     }
-    fen() { return `${this.key()} ${this.half} ${this.full}`; }
+    fen() { return `${this.key()} ${this.half} ${this.full}${this.race ? ' race' : ''}`; }
 
     attacked(s, by) {
       const b = this.b;
@@ -111,7 +114,7 @@ function ChessRules() {
         out.push({ from, to, piece: Math.abs(b[from]), cap: flag === F_EP ? P : Math.abs(b[to]), flag, promo });
       const pawn = (from, to, flag) => {
         const r = to >> 4;
-        if (r === 7 || r === 0) for (const p of [Q, N, R, B]) add(from, to, 0, p);
+        if (r === 7 || r === 0) for (const p of this.race ? [Q] : [Q, N, R, B]) add(from, to, 0, p);
         else add(from, to, flag);
       };
       for (let s = 0; s < 120; s++) {
@@ -179,6 +182,7 @@ function ChessRules() {
       }
       this.half = m.piece === P || m.cap ? 0 : this.half + 1;
       if (us < 0) this.full++;
+      if (this.race && m.promo) this.won = us;
       this.turn = -us;
     }
 
@@ -186,6 +190,7 @@ function ChessRules() {
       const [m, taken, castle, ep, half] = this.stack.pop();
       const b = this.b, us = -this.turn;
       this.turn = us;
+      this.won = 0;
       b[m.from] = us * m.piece;
       b[m.to] = taken;
       if (m.piece === K) { if (us > 0) this.kw = m.from; else this.kb = m.from; }
@@ -222,7 +227,7 @@ function ChessRules() {
         s = CH[m.piece].toUpperCase() + d + (m.cap ? 'x' : '') + name(m.to);
       }
       this.make(m);
-      if (this.checked()) s += this.legal().length ? '+' : '#';
+      if (!this.won && this.checked()) s += this.legal().length ? '+' : '#';
       this.unmake();
       return s;
     }
@@ -283,6 +288,7 @@ function ChessRules() {
     clone() { return new Chess(this.fen()); }
 
     status() {
+      if (this.won) return { won: this.won > 0 ? 'w' : 'b', check: false, mate: false, draw: '', over: true };
       const none = !this.legal().length, check = this.checked();
       let draw = '';
       if (none && !check) draw = 'stalemate';
