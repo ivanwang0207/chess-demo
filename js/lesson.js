@@ -15,7 +15,7 @@ async function wanted(board, g, from, to) {
   const p = g.get(from);
   const last = p.type === 'p' && (to[1] === '8' || to[1] === '1');
   if (last && !g.find({ from, to })) return null;
-  return { from, to, promotion: last ? await board.promote(p.color) : '' };
+  return { from, to, promotion: !last ? '' : g.race ? 'q' : await board.promote(p.color) };
 }
 
 // What goes wrong after a move, told through the opponent's best answer.
@@ -25,12 +25,14 @@ function refute(g, san, mine) {
   const st = a.status(), foe = a.side();
   if (st.draw === 'stalemate') return { text: t('rStale', { foe }) };
   const reply = mine.line[1] && a.find(mine.line[1]) && a.clone().move(mine.line[1]);
-  if (!reply) return { text: t('rStronger') };
+  if (!reply) return { text: t('rStronger'), vague: true };
+  const race = g.race && mine.score < -ENGINE.MATE + 100;
   const arrow = [reply.from, reply.to, 'bad'], v = { foe, san: reply.san, p: pc(reply.captured) };
+  if (race) return { text: t(reply.promotion ? 'rCross' : 'rRace', v), arrow };
   if (reply.san.endsWith('#')) return { text: t('rMate', v), arrow };
   if (mine.score < -ENGINE.MATE + 100) return { text: t('rForce', v), arrow };
   if (reply.captured) return { text: t('rTake', v), arrow };
-  return { text: t('rWorse', v), arrow };
+  return { text: t('rWorse', v), arrow, vague: true };
 }
 
 class LessonView {
