@@ -1,7 +1,7 @@
 // Runs every test in parallel processes, leaving some CPU cores free.
 const { spawn } = require('child_process'), os = require('os'), path = require('path');
 const n = Math.max(1, Math.min(6, os.cpus().length - 2));
-const jobs = [['perft.js'], ['lang.js'], ...Array.from({ length: n }, (_, i) => ['content.js', `--part=${i}/${n}`])];
+const jobs = [['perft.js'], ['lang.js'], ['pawns.js'], ...Array.from({ length: n }, (_, i) => ['content.js', `--part=${i}/${n}`])];
 const t = Date.now();
 Promise.all(jobs.map(([f, ...a]) => new Promise(done => {
   const p = spawn(process.execPath, [path.join(__dirname, f), ...a]);

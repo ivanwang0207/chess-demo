@@ -1,5 +1,5 @@
 // Checks every translation against the English course: nothing missing, nothing extra, same moves and squares.
-const { LESSONS, OPENINGS, STAGES, RIVALS, DRILLS, BOOK } = require('../js/content.js');
+const { LESSONS, OPENINGS, STAGES, RIVALS, GAMES, DRILLS, BOOK } = require('../js/content.js');
 const en = require('../js/lang/en.js'), langs = { zh: require('../js/lang/zh.js'), pl: require('../js/lang/pl.js') };
 let bad = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { bad++; console.log('FAIL', msg); } };
@@ -69,6 +69,7 @@ for (const [code, L] of Object.entries(langs)) {
   for (const s of STAGES) for (const k of ['title', 'text']) text(code, `stage ${s.id}.${k}`, s[k], C.stages[s.id][k]);
   for (const r of RIVALS) for (const k of ['name', 'title', 'vs', 'text']) if (k === 'text') text(code, `rival ${r.level}`, r[k], C.rivals[r.level][k]); else ok(C.rivals[r.level][k], `${code} rival ${r.level}.${k}`);
   for (const d of DRILLS) { const o = C.drills[d.id]; ok(o.tips.length === d.tips.length, `${code} ${d.id} tips`); d.tips.forEach((x, i) => text(code, `${d.id}[${i}]`, x, o.tips[i])); }
+  for (const m of GAMES) { const o = C.games[m.id]; for (const k of ['title', 'sub']) text(code, `${m.id}.${k}`, m[k], o[k]); ok(o.tips.length === m.tips.length, `${code} ${m.id} tips`); m.tips.forEach((x, i) => text(code, `${m.id}[${i}]`, x, o.tips[i])); }
   for (const b of BOOK) ok(C.names[b.name], `${code} opening name ${b.name}`);
 }
 console.log(bad ? `lang: ${bad} of ${checks} checks failed` : `lang: all ${checks} checks passed`);
