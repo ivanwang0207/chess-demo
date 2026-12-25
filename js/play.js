@@ -211,7 +211,7 @@ class PlayView {
     if (G.mini) return t('advPawn');
     if (!G.coach) return t('advMove');
     if (g.log.length < 24) {
-      const todo = COACH.goals(g, G.side).find(x => !x.ok), can = g.moves().some(m => m.castle);
+      const rights = g.castle & (G.side === 'w' ? 3 : 12), todo = COACH.goals(g, G.side).find(x => !x.ok && (x.id !== 'castle' || rights)), can = g.moves().some(m => m.castle);
       if (can) return t('advCastle');
       if (todo && todo.id === 'centre') return t('advCentre');
       if (todo && todo.id === 'knights') {
