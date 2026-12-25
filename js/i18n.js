@@ -24,6 +24,7 @@ function useLang(code) {
     stages: lay(STAGES, tr && tr.stages),
     rivals: lay(RIVALS, tr && tr.rivals),
     drills: lay(DRILLS, tr && tr.drills),
+    games: lay(GAMES, tr && tr.games),
     lessons: LESSONS.map(L => {
       const o = tr && tr.lessons[L.id];
       return o ? { ...L, ...o, steps: L.steps.map((s, i) => ({ ...s, ...o.steps[i], ...(s.opts && { opts: s.opts.map((q, k) => [o.steps[i].opts[k][0], q[1], o.steps[i].opts[k][1]]) }) })) } : L;

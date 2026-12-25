@@ -29,6 +29,7 @@ const LANG_EN = (() => {
       // What goes wrong after a move
       rStale: 'That is stalemate: {foe:nom} has no legal move but is not in check. The game would be a draw.', rStronger: 'There is something stronger here.',
       rMate: '{foe:nom} would play {san}, and that is checkmate.', rForce: '{foe:nom} would play {san} and can force checkmate.', rTake: '{foe:nom} would play {san} and take your {p:acc}.', rWorse: '{foe:nom} would answer {san}, and you would be worse off.',
+      rCross: '{foe:nom} would play {san}. That pawn reaches the last row and wins.', rRace: '{foe:nom} would play {san}, and one of those pawns gets through to the last row.',
       // Opening trainer
       follow: 'Follow along', memory: 'From memory', foePlayed: '{foe:nom} played {san}.', foeSoon: '{foe:nom} is about to move…', playSan: 'Play {san}', yourMove: 'Your move',
       openFollow: '{san} is legal, but this opening plays {you}. Follow the arrow.', openTold: 'The move is {you}. {why}', openRetry: 'Not {san}. Think about the hint above and try again.',
@@ -46,6 +47,9 @@ const LANG_EN = (() => {
       hintLook: 'Look at your {p:acc} on {from}. Where would it do the most good?', hintPlay: 'Play {san}. {why}',
       advMove: 'Your move.', advCastle: 'You can castle now. That is usually a good idea.', advCentre: 'First goal: put a pawn in the centre.', advKnights: 'Next goal: bring out your knights, toward the centre.', advKnight: 'Next goal: bring out your other knight, the one on {sq}.',
       advBishop: 'Next goal: bring out a bishop.', advClear: 'Next goal: clear the squares between king and rook, then castle.', advThink: 'Your move. Look at checks first, then captures, then threats.',
+      // Pawn battle
+      miniGame: 'Mini-game', tryMini: 'Want something shorter?', pawnStart: 'You are White, so you move first. Get one pawn to the last row before {name} does.', advPawn: 'Your move. Look for captures first, then for a pawn with a clear road.', playNext: 'Play {name}',
+      overCross: 'Your pawn made it to the last row. You won!', overCrossed: 'An enemy pawn reached the last row first. You lost this one.', raceMissed: '{san} is fine, but {best} would have won the race for sure.', raceAgain: 'Play again and keep an eye on both sides of the board.',
       // After a game
       overResign: 'You resigned.', overLoss: 'Checkmate. You lost this one.', overWin: 'Checkmate. You won!', drawStale: 'A draw by stalemate.', drawFew: 'A draw: not enough pieces left to checkmate.', drawRep: 'A draw: the same position came up three times.', draw50: 'A draw by the fifty-move rule.',
       took: 'It took {n} moves.', drillAgain: 'Restart and follow the steps below.', moments: 'These moments mattered most. Practise them once and they will stick.', noSlips: 'No big mistakes in this game.',
@@ -55,8 +59,10 @@ const LANG_EN = (() => {
       xMate: 'It is checkmate.', xCastle: 'Castling tucks the king into safety and brings a rook toward the centre.', xPromo: 'The pawn becomes a {p:acc}.', xFree: 'It wins a {p:acc} for free.', xUp: 'It takes a {p:acc}, which is worth more than what you give back.', xEven: 'It is an even trade for the {p:acc}.',
       xFork: 'It attacks the {list} at the same time. That is a fork.', xCheck: 'It gives check, so your opponent must respond.', xHit: 'It attacks the {p:acc} on {sq}.', xSafe: 'It gets your {p:acc} out of danger.', xGuard: 'It protects your {p:gen} on {sq}.',
       xDevelop: 'It brings a new {p:acc} into the game.', xCentre: 'It claims space in the centre.', xSupport: 'It supports the centre and opens a path for a bishop.', xRook: 'It puts the rook where it has more room to work.', xKing: 'It improves the position of your king.', xPawn: 'A useful pawn move that keeps everything protected.', xBetter: 'It gives your {p:acc} a better square.',
+      xCross: 'The pawn reaches the last row, and that wins the game.', xRun: 'It moves a free pawn closer to the last row.', xPassed: 'No enemy pawn can stop this pawn any more.', xKingUp: 'It brings your king into the fight, where he can attack pawns and protect yours.', xChase: 'It brings your king closer to the dangerous pawn on {sq}.',
       gCentre: 'Put a pawn in the centre', gKnights: 'Bring out both knights', gBishop: 'Bring out a bishop', gCastle: 'Castle your king to safety',
       nCheck: 'You are in check. Move the king, block the line, or capture the attacker.', nDanger: 'Your {p:nom} on {sq} is in danger from the {by:nom} on {from}.', nGuarded: 'It is protected, but the trade would favour your opponent.', nLoose: 'Nothing protects it.', nWin: 'Look closely: one of {foe:gen}’s pieces can be won right now.',
+      nCross: 'Look closely: you can win the game right now.', nClose: 'Danger! The pawn on {sq} is one step from the last row. Stop it now.', nWinPawn: 'Look closely: you can win a pawn right now.', nRunner: 'Watch the pawn on {sq}. None of your pawns can stop it, so use your king.', nFree: 'Your pawn on {sq} is free: no enemy pawn can stop it. Only the king can.',
       // Home
       hero: 'Learn chess, one move at a time', heroText: 'Short lessons on a live board, then real games with a coach who warns you before a mistake. No experience needed.', heroStart: 'Start: {title}', heroGo: 'Continue: {title}', playGame: 'Play a game', resume: 'Resume game: {name}',
       progress: '{n} of {total} steps done', ofN: '{n} of {total}', done: 'Done', startTag: 'Start', scene: 'Chess pieces standing on a board', canMove: 'Where a piece on d4 can move: {p:nom}'

@@ -26,6 +26,7 @@ const LANG_PL = (() => {
       playIt: 'Zagraj {san}: {p:nom} z {from} na {to}.', lessonDone: 'Lekcja ukończona', remember: 'Zapamiętaj:', repeat: 'Powtórz lekcję',
       rStale: 'To pat: {foe:nom} nie mają dozwolonego ruchu, ale nie są szachowane. Partia kończy się remisem.', rStronger: 'Jest tu coś silniejszego.',
       rMate: '{Foe:nom} zagrają {san} i będzie mat.', rForce: '{Foe:nom} zagrają {san} i mogą wymusić mata.', rTake: '{Foe:nom} zagrają {san} i zbiją {p:acc}.', rWorse: '{Foe:nom} odpowiedzą {san}, a twoja pozycja będzie gorsza.',
+      rCross: '{Foe:nom} zagrają {san}. Ten pion dojdzie do ostatniego rzędu i wygra.', rRace: '{Foe:nom} zagrają {san} i jeden z ich pionów przedrze się do ostatniego rzędu.',
       follow: 'Graj według strzałek', memory: 'Z pamięci', foePlayed: 'Ruch {foe:gen}: {san}.', foeSoon: 'Teraz ruch {foe:gen}…', playSan: 'Zagraj {san}', yourMove: 'Twój ruch',
       openFollow: '{san} jest dozwolone, ale w tym debiucie gra się {you}. Zagraj zgodnie ze strzałką.', openTold: 'Prawidłowy ruch to {you}. {why}', openRetry: 'Nie {san}. Przeczytaj wskazówkę powyżej i spróbuj jeszcze raz.',
       openDone: 'Debiut ukończony', openLearned: 'Cały debiut za tobą. Teraz spróbuj bez strzałek.', openSlips: 'Zagrane z pamięci. Pomyłki: {n}. Jeszcze jedna runda i będzie dobrze.', openPerfect: 'Bezbłędnie z pamięci. Teraz użyj tego w partii.',
@@ -40,6 +41,8 @@ const LANG_PL = (() => {
       hintLook: 'Spójrz na {p:acc} na {from}. Gdzie przyda się najbardziej?', hintPlay: 'Zagraj {san}. {why}',
       advMove: 'Twój ruch.', advCastle: 'Możesz teraz zrobić roszadę. To zwykle dobry pomysł.', advCentre: 'Pierwszy cel: postaw piona w centrum.', advKnights: 'Następny cel: wyprowadź skoczki w stronę centrum.', advKnight: 'Następny cel: wyprowadź drugiego skoczka, tego z {sq}.',
       advBishop: 'Następny cel: wyprowadź gońca.', advClear: 'Następny cel: zwolnij pola między królem a wieżą, a potem zrób roszadę.', advThink: 'Twój ruch. Najpierw sprawdź szachy, potem bicia, potem groźby.',
+      miniGame: 'Minigra', tryMini: 'Wolisz coś krótszego?', pawnStart: 'Grasz białymi, więc zaczynasz. Doprowadź piona do ostatniego rzędu, zanim zrobi to {name}.', advPawn: 'Twój ruch. Najpierw poszukaj bić, a potem piona z wolną drogą.', playNext: 'Następny rywal: {name}',
+      overCross: 'Twój pion dotarł do ostatniego rzędu. Wygrana!', overCrossed: 'Pion przeciwnika dotarł do ostatniego rzędu pierwszy. Tym razem przegrana.', raceMissed: '{san} jest w porządku, ale {best} dawało pewną wygraną.', raceAgain: 'Zagraj jeszcze raz i obserwuj obie strony szachownicy.',
       overResign: 'Partia poddana.', overLoss: 'Mat. Tym razem przegrana.', overWin: 'Mat. Wygrana!', drawStale: 'Remis przez pata.', drawFew: 'Remis: zostało za mało figur, by dać mata.', drawRep: 'Remis: ta sama pozycja powtórzyła się trzy razy.', draw50: 'Remis na podstawie zasady pięćdziesięciu ruchów.',
       took: 'Liczba ruchów: {n}.', drillAgain: 'Zacznij od nowa i trzymaj się kroków poniżej.', moments: 'Te momenty były najważniejsze. Przećwicz je raz, a zostaną w pamięci.', noSlips: 'W tej partii nie było dużych błędów.',
       slip: 'Ruch {n}: {san}. Lepsze było <strong>{best}</strong>. {why}', practiseThese: 'Przećwicz te momenty', again: 'Jeszcze raz',
@@ -47,8 +50,10 @@ const LANG_PL = (() => {
       xMate: 'To mat.', xCastle: 'Roszada chowa króla w bezpiecznym miejscu i przybliża wieżę do centrum.', xPromo: 'Pion zamienia się w {p:acc}.', xFree: 'Zdobywa {p:acc} za darmo.', xUp: 'Zbija {p:acc}, a to więcej, niż oddajesz.', xEven: 'To równa wymiana za {p:acc}.',
       xFork: 'Atakuje jednocześnie {list}. To widełki.', xCheck: 'Daje szacha, więc przeciwnik musi zareagować.', xHit: 'Atakuje {p:acc} na {sq}.', xSafe: 'Zabiera {p:acc} z zagrożonego pola.', xGuard: 'Broni {p:gen} na {sq}.',
       xDevelop: 'Wprowadza {p:acc} do gry.', xCentre: 'Zajmuje miejsce w centrum.', xSupport: 'Wspiera centrum i otwiera drogę gońcowi.', xRook: 'Daje wieży więcej miejsca do działania.', xKing: 'Poprawia pozycję króla.', xPawn: 'Pożyteczny ruch pionem, po którym wszystko jest bronione.', xBetter: 'Stawia {p:acc} na lepszym polu.',
+      xCross: 'Pion dochodzi do ostatniego rzędu i to wygrywa partię.', xRun: 'Przybliża wolnego piona do ostatniego rzędu.', xPassed: 'Żaden pion przeciwnika już go nie zatrzyma.', xKingUp: 'Wprowadza króla do walki, gdzie może bić piony przeciwnika i bronić twoich.', xChase: 'Przybliża króla do groźnego piona na {sq}.',
       gCentre: 'Postaw piona w centrum', gKnights: 'Wyprowadź oba skoczki', gBishop: 'Wyprowadź gońca', gCastle: 'Zrób roszadę',
       nCheck: 'Twój król jest szachowany. Odejdź królem, zasłoń go albo zbij atakującą figurę.', nDanger: 'Uważaj na {p:acc} na {sq}. Atakuje {by:nom} z {from}.', nGuarded: 'To pole jest bronione, ale wymiana będzie korzystna dla przeciwnika.', nLoose: 'Nic nie broni tego pola.', nWin: 'Przyjrzyj się: jedną z figur {foe:gen} można teraz zdobyć.',
+      nCross: 'Przyjrzyj się: możesz teraz wygrać partię.', nClose: 'Uwaga! Pion na {sq} jest o krok od ostatniego rzędu. Zatrzymaj go teraz.', nWinPawn: 'Przyjrzyj się: możesz teraz zdobyć piona.', nRunner: 'Pilnuj piona na {sq}. Żaden twój pion go nie zatrzyma, więc użyj króla.', nFree: 'Twój pion na {sq} jest wolny: nie zatrzyma go żaden pion przeciwnika, tylko król.',
       hero: 'Naucz się szachów, ruch po ruchu', heroText: 'Krótkie lekcje na prawdziwej szachownicy, a potem partie z trenerem, który ostrzega przed błędem. Zaczynasz od zera.', heroStart: 'Start: {title}', heroGo: 'Kontynuuj: {title}', playGame: 'Zagraj partię', resume: 'Wróć do partii: {name}',
       progress: 'Ukończone kroki: {n} z {total}', ofN: '{n} z {total}', done: 'Gotowe', startTag: 'Start', scene: 'Figury szachowe stojące na szachownicy', canMove: 'Ruchy z pola d4: {p:nom}'
     },
@@ -94,6 +99,9 @@ const LANG_PL = (() => {
         2: { name: 'Hopek', title: 'Pokonaj Hopka', vs: 'Grasz z Hopkiem', text: 'Bije figury bez obrony, ale nie widzi planów.' },
         3: { name: 'Basztan', title: 'Pokonaj Basztana', vs: 'Grasz z Basztanem', text: 'Dostrzega krótką taktykę i wykorzystuje błędy.' },
         4: { name: 'Regent', title: 'Pokonaj Regenta', vs: 'Grasz z Regentem', text: 'Liczy kilka ruchów naprzód i gra najlepszy ruch.' }
+      },
+      games: {
+        pawns: { title: 'Bitwa pionów', sub: 'Twoja pierwsza partia: tylko króle i piony', tips: ['Wygrywa ten, czyj pion pierwszy dojdzie do ostatniego rzędu. Mat też wygrywa.', 'Zanim ruszysz pionem, sprawdź, czy pion przeciwnika nie może go zbić.', 'Szukaj piona, który nie ma pionów przeciwnika przed sobą ani na sąsiednich liniach. Taki pion może biec do końca.', 'Używaj króla. Potrafi zatrzymać piony przeciwnika i bronić własnych.'] }
       },
       drills: {
         'drill-rooks': { title: 'Mat dwiema wieżami', sub: 'Schodki przeciw uciekającemu królowi', tips: ['Jedną wieżą odetnij rząd, żeby król nie mógł wrócić.', 'Drugą wieżą daj szacha w następnym rzędzie. Król musi się cofnąć.', 'Zamieniaj wieże rolami, aż król znajdzie się na brzegu.', 'Gdy król zaatakuje wieżę, przesuń ją na drugi koniec tego samego rzędu.'] },

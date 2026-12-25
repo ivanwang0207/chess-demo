@@ -23,6 +23,7 @@ const LANG_ZH = (() => {
       playIt: '走 {san}：{p:nom}從 {from} 到 {to}。', lessonDone: '課程完成', remember: '記住這一點：', repeat: '再學一次',
       rStale: '這樣會逼和：{foe:nom}沒有合法的走法，但沒有被將軍，結果是和棋。', rStronger: '這裡有更強的走法。',
       rMate: '{foe:nom}會走 {san}，直接將死你。', rForce: '{foe:nom}會走 {san}，接下來一定能將死你。', rTake: '{foe:nom}會走 {san}，吃掉你的{p:acc}。', rWorse: '{foe:nom}會走 {san}，你的局面會變差。',
+      rCross: '{foe:nom}會走 {san}，士兵走到最後一排，直接獲勝。', rRace: '{foe:nom}會走 {san}，接下來會有一個士兵衝到最後一排。',
       follow: '跟著走', memory: '憑記憶走', foePlayed: '{foe:nom}走了 {san}。', foeSoon: '{foe:nom}準備走棋…', playSan: '走 {san}', yourMove: '輪到你走',
       openFollow: '{san} 合乎規則，但這個開局走的是 {you}。跟著箭頭走。', openTold: '正確的走法是 {you}。{why}', openRetry: '不是 {san}。想想上面的提示，再試一次。',
       openDone: '開局完成', openLearned: '你走完了整個開局。現在試試沒有箭頭的版本。', openSlips: '憑記憶走完，錯了 {n} 次。再練一輪就會了。', openPerfect: '全部記住了。現在到實戰中用用看。',
@@ -37,6 +38,8 @@ const LANG_ZH = (() => {
       hintLook: '看看你在 {from} 的{p:acc}。它走到哪裡最有用？', hintPlay: '走 {san}。{why}',
       advMove: '輪到你走。', advCastle: '你現在可以入堡，這通常是好主意。', advCentre: '第一個目標：讓一個士兵占領中心。', advKnights: '下一個目標：把騎士跳出來，朝向中心。', advKnight: '下一個目標：把另一個騎士也跳出來，就是 {sq} 那個。',
       advBishop: '下一個目標：出動一個主教。', advClear: '下一個目標：清空國王和城堡之間的格子，然後入堡。', advThink: '輪到你走。先看將軍，再看吃子，最後看威脅。',
+      miniGame: '小遊戲', tryMini: '想玩短一點的？', pawnStart: '你是白方，由你先走。搶在{name}之前，讓一個士兵走到最後一排。', advPawn: '輪到你走。先看能不能吃子，再找前方沒有阻礙的士兵。', playNext: '挑戰{name}',
+      overCross: '你的士兵走到最後一排了。你贏了！', overCrossed: '對方的士兵先走到最後一排。這盤你輸了。', raceMissed: '{san} 沒問題，但走 {best} 就穩贏了。', raceAgain: '再玩一次，記得同時留意棋盤兩側。',
       overResign: '你認輸了。', overLoss: '將死。這盤你輸了。', overWin: '將死。你贏了！', drawStale: '逼和，雙方平手。', drawFew: '和棋：剩下的棋子不足以將死對方。', drawRep: '和棋：同一個局面出現了三次。', draw50: '和棋：連續五十回合沒有吃子，也沒有動兵。',
       took: '你用了 {n} 步。', drillAgain: '重新開始，照著下面的步驟走。', moments: '這幾步影響最大。練習一次，就會記住。', noSlips: '這盤棋沒有大失誤。',
       slip: '第 {n} 步：你走了 {san}。更好的是 <strong>{best}</strong>。{why}', practiseThese: '練習這幾步', again: '再練一次',
@@ -44,8 +47,10 @@ const LANG_ZH = (() => {
       xMate: '這是將死。', xCastle: '入堡讓國王躲到安全的地方，也讓城堡靠近中心。', xPromo: '士兵升變為{p:acc}。', xFree: '白吃一個{p:acc}。', xUp: '吃掉{p:acc}，得到的比付出的多。', xEven: '和對方的{p:acc}等值交換。',
       xFork: '同時攻擊{list}，這就是捉雙。', xCheck: '這步將軍，對手必須回應。', xHit: '攻擊 {sq} 的{p:acc}。', xSafe: '讓你的{p:acc}脫離危險。', xGuard: '保護你在 {sq} 的{p:gen}。',
       xDevelop: '讓一個新的{p:acc}加入戰鬥。', xCentre: '占領中心的空間。', xSupport: '支援中心，也替主教打開通路。', xRook: '讓城堡有更多活動空間。', xKing: '改善國王的位置。', xPawn: '實用的兵步，所有棋子仍受到保護。', xBetter: '讓你的{p:acc}站到更好的格子。',
+      xCross: '士兵走到最後一排，直接獲勝。', xRun: '讓暢通的士兵更靠近最後一排。', xPassed: '再也沒有敵兵能擋住這個士兵。', xKingUp: '讓國王上前參戰，既能攻擊敵兵，也能保護自己的士兵。', xChase: '讓國王靠近 {sq} 那個危險的士兵。',
       gCentre: '讓一個士兵占領中心', gKnights: '出動兩個騎士', gBishop: '出動一個主教', gCastle: '入堡保護國王',
       nCheck: '你被將軍了。移動國王、擋住路線，或吃掉攻擊的棋子。', nDanger: '你在 {sq} 的{p:nom}有危險，{from} 的{by:nom}正在攻擊它。', nGuarded: '雖然有保護，但交換後對手會占便宜。', nLoose: '它沒有任何保護。', nWin: '仔細看：{foe:gen}有一個棋子現在就能吃到手。',
+      nCross: '仔細看：你現在就能獲勝。', nClose: '危險！{sq} 的士兵再走一步就到最後一排了，現在就要擋住它。', nWinPawn: '仔細看：現在就能賺到一個士兵。', nRunner: '注意 {sq} 的士兵。你的士兵都擋不住它，要靠國王。', nFree: '你在 {sq} 的士兵前方暢通，沒有敵兵能擋住它，只有國王可以。',
       hero: '一步一步學會西洋棋', heroText: '先在棋盤上動手學短短的課程，再和電腦實戰，教練會在你犯錯前提醒你。完全沒學過也可以。', heroStart: '開始：{title}', heroGo: '繼續：{title}', playGame: '直接對弈', resume: '繼續對局：{name}',
       progress: '已完成 {n} / {total}', ofN: '{n} / {total}', done: '完成', startTag: '開始', scene: '棋盤上的西洋棋棋子', canMove: '{p:nom}在 d4 時可以走的格子'
     },
@@ -91,6 +96,9 @@ const LANG_ZH = (() => {
         2: { name: '跳跳', title: '擊敗跳跳', vs: '你對跳跳', text: '會吃沒有保護的棋子，但看不出長遠計畫。' },
         3: { name: '高塔', title: '擊敗高塔', vs: '你對高塔', text: '看得出簡短的戰術，也會懲罰你的失誤。' },
         4: { name: '攝政王', title: '擊敗攝政王', vs: '你對攝政王', text: '會往前算好幾步，每次都走最好的棋。' }
+      },
+      games: {
+        pawns: { title: '士兵大戰', sub: '你的第一盤棋：只有國王和士兵', tips: ['最先讓士兵走到最後一排的人獲勝。將死對方也算贏。', '往前走之前，先看敵兵能不能吃掉你的士兵。', '找出正前方和左右兩條直行都沒有敵兵的士兵，它可以一路往前衝。', '善用國王。他能擋住敵兵，也能保護自己的士兵。'] }
       },
       drills: {
         'drill-rooks': { title: '雙城堡將死', sub: '用階梯殺法追趕逃跑的國王', tips: ['用一個城堡封住一排，讓國王回不來。', '用另一個城堡在下一排將軍，國王只能後退。', '兩個城堡輪流，直到把國王逼到邊線。', '國王靠近攻擊城堡時，讓城堡沿著同一排滑到另一邊。'] },

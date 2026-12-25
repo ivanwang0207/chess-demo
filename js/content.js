@@ -305,6 +305,15 @@ const RIVALS = [
   { level: 4, name: 'Regent', title: 'Beat Regent', vs: 'You against Regent', icon: 'bq', text: 'Looks several moves ahead and plays its best move.' }
 ];
 
+// Short games with fewer pieces. "race" at the end of the position means: first pawn to reach the last row wins.
+const GAMES = [
+  {
+    id: 'pawns', stage: 'rules', icon: 'wp', title: 'Pawn battle', sub: 'Your first game: only kings and pawns',
+    fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1 race',
+    tips: ['The first pawn to reach the last row wins. Checkmate wins too.', 'Before you push, check whether an enemy pawn could capture yours.', 'Look for a pawn with no enemy pawn in front of it or on the columns beside it. That one can run.', 'Use your king. He can stop enemy pawns and protect your own.']
+  }
+];
+
 const DRILLS = [
   {
     id: 'drill-rooks', icon: 'wr', title: 'Mate with two rooks', sub: 'The ladder, against a king that runs',
@@ -332,4 +341,4 @@ const BOOK = [
   ['King’s Indian Defence', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5'], ['Nimzo-Indian Defence', 'd4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5'], ['Queen’s Pawn Game', 'd4 d5 Nf3 Nf6 e3 e6 Bd3 c5 O-O Nc6']
 ].map(([name, moves]) => ({ name, moves: moves.split(' ') }));
 
-if (typeof module !== 'undefined') module.exports = { LESSONS, OPENINGS, STAGES, RIVALS, DRILLS, BOOK, START_FEN };
+if (typeof module !== 'undefined') module.exports = { LESSONS, OPENINGS, STAGES, RIVALS, GAMES, DRILLS, BOOK, START_FEN };
