@@ -170,11 +170,11 @@ function ChessAI(rules) {
     return { from: name(pick.from), to: name(pick.to), promotion: pick.promo ? CH[pick.promo] : '' };
   }
 
-  // Compare a played move with the best one.
-  function judge(g, want) {
-    const best = analyse(g, { depth: 6, ms: 450 });
+  // Compare a played move with the best one. The tests pass a fixed depth and no time limit.
+  function judge(g, want, { depth = 6, ms = 450 } = {}) {
+    const best = analyse(g, { depth, ms });
     const m = g.find(want);
-    const mine = analyse(g, { depth: Math.max(best.depth, 1), ms: 1500, only: m });
+    const mine = analyse(g, { depth: Math.max(best.depth, 1), ms: Math.max(ms, 1500), only: m });
     if (mine.score > best.score) return { best: mine, mine, loss: 0 };
     const cap = v => Math.max(-1200, Math.min(1200, v));
     return { best, mine, loss: cap(best.score) - cap(mine.score) };

@@ -1,4 +1,4 @@
-// Runs every test in parallel processes, leaving some CPU cores free so timed searches stay reliable.
+// Runs every test in parallel processes, leaving some CPU cores free.
 const { spawn } = require('child_process'), os = require('os'), path = require('path');
 const n = Math.max(1, Math.min(6, os.cpus().length - 2));
 const jobs = [['perft.js'], ['lang.js'], ...Array.from({ length: n }, (_, i) => ['content.js', `--part=${i}/${n}`])];

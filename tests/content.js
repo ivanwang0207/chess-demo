@@ -7,6 +7,8 @@ const { Chess } = rules;
 const [part, parts] = ((process.argv.find(a => a.startsWith('--part=')) || '--part=0/1').slice(7)).split('/').map(Number);
 let item = 0;
 const mine = () => item++ % parts === part;
+// Fixed depth and no clock, so results are the same on a busy computer.
+const DEEP = { depth: 5, ms: Infinity };
 let bad = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { bad++; console.log('FAIL', msg); } };
 const setup = s => { const g = new Chess(s.fen || START_FEN); for (const m of (s.after || '').split(' ').filter(Boolean)) if (!g.move(m)) throw Error('bad setup ' + m); return g; };
@@ -43,7 +45,7 @@ for (const L of LESSONS) {
     if (s.ok) {
       for (const m of s.ok) {
         ok(sans.includes(m), `${at} ${m} not legal`);
-        if (L.stage !== 'rules') { const j = ai.judge(g, m); ok(j.loss < 90, `${at} ${m} loses ${j.loss}, best ${j.best.san}`); }
+        if (L.stage !== 'rules') { const j = ai.judge(g, m, DEEP); ok(j.loss < 90, `${at} ${m} loses ${j.loss}, best ${j.best.san}`); }
       }
     } else if (s.line) {
       const c = g.clone();
@@ -53,14 +55,14 @@ for (const L of LESSONS) {
         if (!legal) return;
         if (/[+#]/.test(m)) ok(legal.san === m, `${at} ${m} is really ${legal.san}`);
         if (L.stage === 'tactics' || L.id === 'value') {
-          const j = ai.judge(c, m);
+          const j = ai.judge(c, m, DEEP);
           if (k % 2 === 0) {
             ok(j.loss < 60, `${at} ${m} is not best: loses ${j.loss}, best ${j.best.line.join(' ')}`);
             if (!k) {
               const gain = j.mine.score - ai.evaluate(c);
               ok(gain > 120 && j.mine.score > -60, `${at} ${m} does not win (gain ${gain}, score ${j.mine.score})`);
               const rest = c.moves().filter(x => x.san !== legal.san).filter(x => {
-                const v = ai.analyse(c, { depth: j.best.depth, ms: 450, only: c.find(x.san) });
+                const v = ai.analyse(c, { depth: j.best.depth, ms: Infinity, only: c.find(x.san) });
                 return v.depth === j.best.depth && j.best.score - v.score < 60;
               }).map(x => x.san);
               if (rest.length) console.log(`note  ${at}: ${m} shares top spot with ${rest.join(', ')}`);
@@ -87,7 +89,7 @@ for (const O of OPENINGS) {
   O.steps.forEach((s, i) => {
     if (s.opp) ok(g.move(s.opp), `${O.id} ${i} opp ${s.opp}`);
     ok(g.side() === O.side, `${O.id} ${i} side`);
-    const j = ai.judge(g, s.you);
+    const j = ai.judge(g, s.you, DEEP);
     ok(j && j.loss < 80, `${O.id} ${s.you} loses ${j && j.loss}, best ${j && j.best.san}`);
     ok(g.move(s.you), `${O.id} ${i} you ${s.you}`);
   });
@@ -96,7 +98,7 @@ if (mine()) for (const b of BOOK) { const g = new Chess(); for (const m of b.mov
 for (const d of DRILLS) {
   if (!mine()) continue;
   const g = new Chess(d.fen); let n = 0;
-  while (!g.status().over && n++ < 100) g.move(g.side() === 'w' ? ai.analyse(g, { depth: 6, ms: 450 }) : ai.choose(g, 4));
+  while (!g.status().over && n++ < 100) g.move(ai.analyse(g, { depth: g.side() === 'w' ? 6 : 5, ms: Infinity }));
   ok(g.status().mate, `${d.id} not won by the hint engine: ${JSON.stringify(g.status())}`);
   console.log(`${d.id}: mate after ${Math.ceil(n / 2)} moves`);
 }
