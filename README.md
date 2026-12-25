@@ -10,7 +10,8 @@ Double-click `index.html`. It works offline; without a connection the page uses 
 
 | Part | Content |
 | --- | --- |
-| Learn the rules | 12 lessons: board, each piece, piece values, check, checkmate, castling, notation. Then Pawn battle, a short game with only kings and pawns |
+| Learn the rules | 12 lessons: board, each piece, piece values, check, checkmate, castling, notation |
+| Warm-up games | 4 short games that add one kind of piece at a time: pawns, knights, bishops, rooks. First pawn across wins |
 | Start a game well | Opening goals plus 5 openings to follow, then repeat from memory |
 | Win material | 6 tactics lessons: free pieces, forks, pins, skewers, checkmate patterns, mixed puzzles |
 | Play real games | 2 checkmate drills and 4 computer opponents with a coach |
@@ -36,4 +37,4 @@ Progress, the current game and the chosen language are saved in the browser. On 
 node tests/run.js
 ```
 
-Checks the rules engine against published move counts, plays pawn battles between the computer opponents, proves every lesson position, puzzle solution and opening line, and compares each translation with the English text (missing lines, different moves or squares). Run it after editing `js/content.js` or a language file.
+Checks the rules engine against published move counts, plays the warm-up games between the computer opponents, proves every lesson position, puzzle solution and opening line, and compares each translation with the English text (missing lines, different moves or squares). Run it after editing `js/content.js` or a language file.

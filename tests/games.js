@@ -1,15 +1,18 @@
-// Pawn battle: the "first pawn across wins" rule, the computer's grasp of it, the coach's words and the difficulty order.
+// Mini-games: the "first pawn across wins" rule, the computer's grasp of it, the coach's words and the difficulty order.
 const rules = require('../js/engine.js')();
 const ai = require('../js/ai.js')(rules), coach = require('../js/coach.js')(rules, k => k, a => a.join(), k => k);
 const { GAMES } = require('../js/content.js');
-const { Chess } = rules, FEN = GAMES.find(m => m.id === 'pawns').fen;
+const { Chess } = rules, start = Object.fromEntries(GAMES.map(m => [m.id, m.fen])), FEN = start.pawns;
+// --part=i/n plays every n-th match, so tests/run.js can spread them over several processes.
+const [part, parts] = ((process.argv.find(a => a.startsWith('--part=')) || '--part=0/1').slice(7)).split('/').map(Number);
 let bad = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { bad++; console.log('FAIL', msg); } };
 const best = (fen, depth = 6) => ai.analyse(new Chess(fen), { depth, ms: Infinity });
 
 /* ---- The rule ---- */
 let g = new Chess('4k3/P7/8/8/8/8/7p/4K3 w - - 0 1 race');
-ok(new Chess(FEN).fen() === FEN && g.clone().race, 'the rule survives saving and copying a position');
+for (const m of GAMES) ok(new Chess(m.fen).fen() === m.fen && new Chess(m.fen).clone().race, m.id + ': the rule survives saving and copying a position');
+ok(new Chess('4k3/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQ - 0 1 race').moves().filter(m => m.castle).length === 2, 'castling works in a mini-game');
 ok(g.moves('a7').some(m => m.san === 'a8=Q'), 'reaching the last row is written without a check sign');
 ok(g.moves('a7').length === 1, 'the winning pawn always becomes a queen');
 g.move('a8=Q');
@@ -31,6 +34,7 @@ ok(best('8/6k1/8/8/P7/8/7p/6K1 w - - 0 1 race').san === 'Kxh2', 'stops a pawn be
 // Without counting ahead: a king outside the reach of a runner cannot stop it, one inside can.
 ok(ai.evaluate(new Chess('7k/8/8/P7/8/8/8/K7 w - - 0 1 race')) > 500, 'a pawn out of reach counts as nearly won');
 ok(ai.evaluate(new Chess('1k6/8/8/P7/8/8/8/7K w - - 0 1 race')) < 500, 'a pawn the king can catch does not');
+ok(ai.evaluate(new Chess('7k/8/3n4/P7/8/8/8/K7 w - - 0 1 race')) < 0, 'a pawn out of reach of the king can still be stopped by a knight');
 
 /* ---- The coach ---- */
 const says = (fen, color = 'w') => (coach.notice(new Chess(fen), color) || { text: '' }).text;
@@ -51,6 +55,13 @@ ok(coach.explain(g, 'Kd2') === 'xKingUp', 'why: the king joins the fight');
 ok(why('6k1/5ppp/3p4/8/8/8/4PPPP/6K1 w - - 0 35', 'e3') !== 'xSupport', 'why: no opening advice late in a normal game');
 ok(why(rules.START, 'e3') === 'xSupport', 'why: opening advice at the start');
 
+// With more pieces on the board the king is not the only one who can help.
+ok(says('1n2k3/8/8/8/7p/P7/8/1N2K3 w - - 0 1 race') === 'nRunnerAny', 'coach: stop a pawn with any piece');
+ok(says('1n2k3/8/8/P7/8/7p/8/1N2K3 b - - 0 1 race', 'b') === 'nFreeAny', 'coach: protect and push the free pawn');
+ok(says('4k3/pppp4/8/4n3/3P4/8/PPP5/4K3 w - - 0 1 race') === 'nWin', 'coach: a piece can be won, not just a pawn');
+ok(why(start.knights, 'e3') !== 'xSupport' && why(start.bishops, 'e3') === 'xSupport', 'why: opens a path for a bishop only when there is one');
+ok(why(start.knights, 'Nf3') === 'xDevelop', 'why: brings out a knight');
+
 /* ---- Every game ends, and a stronger opponent is really stronger ---- */
 let seed = 7;
 const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
@@ -59,10 +70,10 @@ const newcomer = p => {
   const all = p.moves(), takes = all.filter(m => m.captured), from = takes.length && rnd() < .7 ? takes : all;
   return all.find(m => m.promotion) || from[Math.floor(rnd() * from.length)];
 };
-const match = (white, black, n) => {
+const match = (fen, white, black, n) => {
   let points = 0;
   for (let i = 0; i < n; i++) {
-    const p = new Chess(FEN);
+    const p = new Chess(fen);
     while (!p.status().over && p.log.length < 400) p.move((p.side() === 'w' ? white : black)(p));
     const st = p.status();
     ok(st.over, 'game ends');
@@ -71,9 +82,19 @@ const match = (white, black, n) => {
   return points / n;
 };
 const level = n => p => ai.choose(p, n, rnd);
-const first = match(newcomer, level(1), 60), second = match(level(1), level(2), 40), third = match(level(2), level(3), 24);
-ok(first > .08, `a newcomer can beat the first opponent (${first.toFixed(2)})`);
-ok(second < .4, `level 2 beats level 1 (${second.toFixed(2)})`);
-ok(third < .4, `level 3 beats level 2 (${third.toFixed(2)})`);
-console.log(bad ? `pawns: ${bad} of ${checks} checks failed` : `pawns: all ${checks} checks passed`);
+const PAIRS = [
+  ['a newcomer can beat the first opponent', newcomer, level(1), 40, p => p > .08],
+  ['level 2 beats level 1', level(1), level(2), 24, p => p < .4],
+  // The slowest matches, in two halves so they can run side by side.
+  ['level 3 beats level 2', level(2), level(3), 5, p => p < .4],
+  ['level 3 beats level 2 again', level(2), level(3), 5, p => p < .4]
+];
+GAMES.forEach((m, i) => PAIRS.forEach(([what, white, black, n, good], k) => {
+  const item = k * GAMES.length + i;
+  if (item % parts !== part) return;
+  seed = 7 + item * 1009;
+  const points = match(m.fen, white, black, n);
+  ok(good(points), `${m.id}: ${what} (${points.toFixed(2)})`);
+}));
+console.log(bad ? `games ${part + 1}/${parts}: ${bad} of ${checks} checks failed` : `games ${part + 1}/${parts}: all ${checks} checks passed`);
 process.exitCode = bad ? 1 : 0;

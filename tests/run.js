@@ -1,15 +1,17 @@
-// Runs every test in parallel processes, leaving some CPU cores free.
+// Runs every test in separate processes, as many at a time as fit while leaving some CPU cores free.
 const { spawn } = require('child_process'), os = require('os'), path = require('path');
-const n = Math.max(1, Math.min(6, os.cpus().length - 2));
-const jobs = [['perft.js'], ['lang.js'], ['pawns.js'], ...Array.from({ length: n }, (_, i) => ['content.js', `--part=${i}/${n}`])];
-const t = Date.now();
-Promise.all(jobs.map(([f, ...a]) => new Promise(done => {
+const room = Math.max(1, os.cpus().length - 2), n = Math.min(6, room);
+const jobs = [['perft.js'], ['lang.js'], ...['games.js', 'content.js'].flatMap(f => Array.from({ length: n }, (_, i) => [f, `--part=${i}/${n}`]))];
+const count = jobs.length, t = Date.now();
+let failed = 0;
+const run = ([f, ...a]) => new Promise(done => {
   const p = spawn(process.execPath, [path.join(__dirname, f), ...a]);
   let out = '';
   p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
-  p.on('close', code => { process.stdout.write(out); done(code); });
-}))).then(codes => {
-  const failed = codes.filter(Boolean).length;
-  console.log(`${failed ? failed + ' test process(es) FAILED' : 'All tests passed'} in ${((Date.now() - t) / 1000).toFixed(1)}s (${jobs.length} processes)`);
+  p.on('close', code => { process.stdout.write(out); if (code !== 0) failed++; done(); });
+});
+const lane = async () => { while (jobs.length) await run(jobs.shift()); };
+Promise.all(Array.from({ length: Math.min(room, count) }, lane)).then(() => {
+  console.log(`${failed ? failed + ' test process(es) FAILED' : 'All tests passed'} in ${((Date.now() - t) / 1000).toFixed(1)}s (${count} processes)`);
   process.exitCode = failed ? 1 : 0;
 });
