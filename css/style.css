@@ -157,8 +157,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 920px) {
   .path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stage:first-child { grid-row: span 2; }
-  .stage:last-child { grid-column: 1 / -1; }
-  .stage:last-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 4vw, 64px); }
 }
 .stage header { display: grid; gap: 6px; padding-bottom: 14px; border-bottom: 3px solid var(--field); }
 :root[data-theme=dark] .stage header { border-color: var(--dk); }

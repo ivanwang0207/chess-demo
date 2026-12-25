@@ -28,6 +28,7 @@ class PlayView {
     this.tok++; this.G = null;
     scrollTo(0, 0);
     const st = APP.store, G = st.game, open = G && !G.over && G.moves.length;
+    const mini = COURSE.games.find(m => !st.done[m.id]) || COURSE.games[COURSE.games.length - 1];
     level = level || st.level;
     const { board, side } = desk(this.host, {});
     board.set(new Chess().pieces(), {}, true);
@@ -40,7 +41,7 @@ class PlayView {
       <fieldset class="pick"><legend>${t('yourSide')}</legend><div class="seg">${seg('side', [['w', t('white')], ['b', t('black')], ['r', t('random')]], st.side)}</div></fieldset>
       <fieldset class="pick"><legend>${t('coachSet')}</legend><div class="seg">${seg('coach', [['on', t('on')], ['off', t('off')]], st.coach)}</div></fieldset>
       <div class="row"><button class="btn main" id="start">${t('start')}</button></div></form>
-      <p class="note">${t('tryMini')} ${COURSE.games.map(m => `<a href="#${m.id}"><strong>${m.title}</strong></a>`).join(' ')}</p>`;
+      <p class="note">${t('tryMini')} <a href="#${mini.id}"><strong>${mini.title}</strong></a></p>`;
     side.querySelectorAll('[name=side]').forEach(i => i.addEventListener('change', () => { board.flip(i.value === 'b'); }));
     board.flip(st.side === 'b');
     const again = side.querySelector('[data-do=resume]');
@@ -208,7 +209,7 @@ class PlayView {
     const { g, G } = this;
     if (g.checked() || (n && G.coach)) return n.text;
     if (G.drill) return '';
-    if (G.mini) return t('advPawn');
+    if (G.mini && COACH.pawnsOnly(g)) return t('advPawn');
     if (!G.coach) return t('advMove');
     if (g.log.length < 24) {
       const rights = g.castle & (G.side === 'w' ? 3 : 12), todo = COACH.goals(g, G.side).find(x => !x.ok && (x.id !== 'castle' || rights)), can = g.moves().some(m => m.castle);
@@ -263,7 +264,7 @@ class PlayView {
     this.save();
     const missed = j && j.best.score > ENGINE.MATE - 6 && j.mine.score < ENGINE.MATE - 100;
     if (!j || !G.coach) this.said = '';
-    else if (missed) this.said = t(G.mini ? 'raceMissed' : 'moveMissed', { san: m.san, best: j.best.san });
+    else if (missed) this.said = t(G.mini && !j.best.line[j.best.line.length - 1].endsWith('#') ? 'raceMissed' : 'moveMissed', { san: m.san, best: j.best.san });
     else if (slip) this.said = t('moveSlip', { san: m.san, best: j.best.san });
     else if (j.loss < 35) this.said = t('moveGood', { san: m.san, why: COACH.explain(before, m.san) });
     else this.said = t('moveOk', { san: m.san, best: j.best.san, why: COACH.explain(before, j.best.san) });
