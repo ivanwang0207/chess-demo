@@ -299,10 +299,10 @@ const OPENINGS = [
 
 /* ------------------------------------------------ Playing ------------------------------------------------ */
 const RIVALS = [
-  { level: 1, name: 'Pip', icon: 'bp', text: 'Knows how the pieces move and often leaves some unprotected.' },
-  { level: 2, name: 'Hopper', icon: 'bn', text: 'Takes free pieces, but misses plans.' },
-  { level: 3, name: 'Tower', icon: 'br', text: 'Sees short tactics and punishes mistakes.' },
-  { level: 4, name: 'Regent', icon: 'bq', text: 'Looks several moves ahead and plays its best move.' }
+  { level: 1, name: 'Pip', title: 'Beat Pip', vs: 'You against Pip', icon: 'bp', text: 'Knows how the pieces move and often leaves some unprotected.' },
+  { level: 2, name: 'Hopper', title: 'Beat Hopper', vs: 'You against Hopper', icon: 'bn', text: 'Takes free pieces, but misses plans.' },
+  { level: 3, name: 'Tower', title: 'Beat Tower', vs: 'You against Tower', icon: 'br', text: 'Sees short tactics and punishes mistakes.' },
+  { level: 4, name: 'Regent', title: 'Beat Regent', vs: 'You against Regent', icon: 'bq', text: 'Looks several moves ahead and plays its best move.' }
 ];
 
 const DRILLS = [

@@ -21,14 +21,14 @@ class PlayView {
     const { board, side } = desk(this.host, {});
     board.set(new Chess().pieces(), {}, true);
     const seg = (name, list, on) => list.map(([v, l]) => `<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${v === on ? 'checked' : ''}>${l}</label>`).join('');
-    side.innerHTML = `<h2>New game</h2>
-      ${open ? `<div class="note">You have an unfinished game against ${RIVALS[G.level - 1].name}. <button type="button" class="link" data-do="resume">Continue it</button></div>` : ''}
+    side.innerHTML = `<h2>${t('newGame')}</h2>
+      ${open ? `<div class="note">${t('unfinished', { name: COURSE.rivals[G.level - 1].name })} <button type="button" class="link" data-do="resume">${t('continueIt')}</button></div>` : ''}
       <form class="side" style="padding:0">
-      <fieldset class="rivals"><legend>Opponent</legend>${RIVALS.map(r => `<label><input type="radio" name="level" id="level-${r.level}" value="${r.level}" ${r.level === level ? 'checked' : ''}>
-        <span class="tile">${pieceSvg(r.icon)}</span><span><strong>${r.name}</strong><small>${r.text}</small></span><span class="tag ${st.wins[r.level] ? 'done' : ''}">${st.wins[r.level] ? 'Beaten' : 'Level ' + r.level}</span></label>`).join('')}</fieldset>
-      <fieldset class="pick"><legend>Your side</legend><div class="seg">${seg('side', [['w', 'White'], ['b', 'Black'], ['r', 'Random']], st.side)}</div></fieldset>
-      <fieldset class="pick"><legend>Coach warns before mistakes</legend><div class="seg">${seg('coach', [['on', 'On'], ['off', 'Off']], st.coach)}</div></fieldset>
-      <div class="row"><button class="btn main" id="start">Start game</button></div></form>`;
+      <fieldset class="rivals"><legend>${t('opponent')}</legend>${COURSE.rivals.map(r => `<label><input type="radio" name="level" id="level-${r.level}" value="${r.level}" ${r.level === level ? 'checked' : ''}>
+        <span class="tile">${pieceSvg(r.icon)}</span><span><strong>${r.name}</strong><small>${r.text}</small></span><span class="tag ${st.wins[r.level] ? 'done' : ''}">${st.wins[r.level] ? t('beaten') : t('level', { n: r.level })}</span></label>`).join('')}</fieldset>
+      <fieldset class="pick"><legend>${t('yourSide')}</legend><div class="seg">${seg('side', [['w', t('white')], ['b', t('black')], ['r', t('random')]], st.side)}</div></fieldset>
+      <fieldset class="pick"><legend>${t('coachSet')}</legend><div class="seg">${seg('coach', [['on', t('on')], ['off', t('off')]], st.coach)}</div></fieldset>
+      <div class="row"><button class="btn main" id="start">${t('start')}</button></div></form>`;
     side.querySelectorAll('[name=side]').forEach(i => i.addEventListener('change', () => { board.flip(i.value === 'b'); }));
     board.flip(st.side === 'b');
     const again = side.querySelector('[data-do=resume]');
@@ -51,20 +51,20 @@ class PlayView {
     const { board, side } = desk(this.host, {
       canMove: n => { const p = this.g.get(n); return this.view === null && !this.busy && !this.pend && !G.over && this.g.side() === G.side && !!p && p.color === G.side; },
       dests: n => this.g.dests(n), onMove: (a, b) => this.play(a, b),
-      onMiss: () => { if (this.g.checked()) this.speak(this.said, 'You are in check, so your move has to stop it.', 'warn'); }
+      onMiss: () => { if (this.g.checked()) this.speak(this.said, t('mustStop'), 'warn'); }
     }, '<div class="who" id="foe"></div>', '<div class="who" id="you"></div>');
     this.board = board; this.side = side;
     side.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) this.act(b.dataset.do, b); });
-    const r = RIVALS[G.level - 1];
-    side.innerHTML = `<div class="crumb">${G.drill ? '<a href="#home">Path</a><span>Checkmate drill</span>' : `<span>You against ${r.name}</span><span id="name"></span>`}</div>
+    const r = COURSE.rivals[G.level - 1];
+    side.innerHTML = `<div class="crumb">${G.drill ? `<a href="#home">${t('path')}</a><span>${t('drill')}</span>` : `<span>${r.vs}</span><span id="name"></span>`}</div>
       ${G.drill ? `<h2>${G.drill.title}</h2>` : ''}
       <div class="coach" id="coach"><span class="tile">${pieceSvg('wn')}</span><div aria-live="polite" id="words"></div></div>
       ${G.drill ? `<ol class="tips">${G.drill.tips.map(t => `<li>${t}</li>`).join('')}</ol>` : '<ul class="goals" id="goals"></ul>'}
-      <div class="row" id="acts"></div><div class="moves" id="moves" aria-label="Moves"></div>`;
+      <div class="row" id="acts"></div><div class="moves" id="moves" aria-label="${t('moves')}"></div>`;
     this.board.flip(G.side === 'b');
     this.save();
     this.paint(true);
-    if (!G.moves.length) this.said = G.drill ? 'Your job: checkmate the lone king. Follow the steps below, and use a hint when you are stuck.' : G.side === 'w' ? 'You are White, so you move first.' : 'You are Black, so White moves first.';
+    if (!G.moves.length) this.said = t(G.drill ? 'drillStart' : G.side === 'w' ? 'youWhite' : 'youBlack');
     if (G.over) this.review(); else this.turn();
   }
 
@@ -80,7 +80,7 @@ class PlayView {
       if (!((i + lead) % 2) || !i) h += `<span>${(i + lead >> 1) + 1}.</span>${lead && !i ? '<span></span>' : ''}`;
       h += `<button type="button" data-do="view" data-k="${i + 1}" class="${cur === i + 1 ? 'on' : ''} ${slip.has(i) ? 'slip' : ''}">${G.moves[i]}</button>`;
     }
-    list.innerHTML = h || '<span style="grid-column:1/-1">Your moves will appear here.</span>';
+    list.innerHTML = h || `<span style="grid-column:1/-1">${t('noMoves')}</span>`;
     const on = list.querySelector('.on');
     if (on) list.scrollTop = on.offsetTop - list.offsetTop - 80;
     const goals = this.side.querySelector('#goals');
@@ -89,7 +89,7 @@ class PlayView {
       goals.hidden = hide;
       goals.style.display = hide ? 'none' : '';
       goals.innerHTML = items.map(x => `<li class="${x.ok ? 'ok' : ''}">${x.text}</li>`).join('');
-      this.side.querySelector('#name').textContent = this.opening();
+      this.side.querySelector('#name').textContent = COURSE.opening(this.opening());
     }
     this.buttons();
   }
@@ -115,8 +115,8 @@ class PlayView {
       const up = sum(c) - sum(other(c));
       this.host.querySelector(id).innerHTML = `<span class="tile">${pieceSvg(icon)}</span>${name}<span class="lost">${lost(other(c)).map(p => pieceSvg(p)).join('')}${up > 0 ? `<b>+${up}</b>` : ''}</span>`;
     };
-    strip('#foe', G.drill ? 'Computer' : RIVALS[G.level - 1].name, other(G.side) + (G.drill ? 'k' : RIVALS[G.level - 1].icon[1]), other(G.side));
-    strip('#you', 'You', G.side + 'k', G.side);
+    strip('#foe', G.drill ? t('computer') : COURSE.rivals[G.level - 1].name, other(G.side) + (G.drill ? 'k' : COURSE.rivals[G.level - 1].icon[1]), other(G.side));
+    strip('#you', t('you'), G.side + 'k', G.side);
   }
 
   speak(first, second = '', mood = '', html = '') {
@@ -129,10 +129,10 @@ class PlayView {
   buttons() {
     const { G } = this, b = (act, label, main, off) => `<button type="button" class="btn ${main ? 'main' : ''}" data-do="${act}" ${off ? 'disabled' : ''}>${label}</button>`;
     const row = this.side.querySelector('#acts'), mine = this.g.side() === G.side && !this.busy && !this.pend;
-    if (this.view !== null) row.innerHTML = b('live', G.over ? 'Back to the end' : 'Back to the game', true);
+    if (this.view !== null) row.innerHTML = b('live', t(G.over ? 'toEnd' : 'toGame'), true);
     else if (G.over) row.innerHTML = '';
-    else row.innerHTML = b('hint', this.hinted ? 'Show the move' : 'Hint', false, !mine) + b('undo', 'Take back', false, !!this.pend || G.moves.length <= (G.base || 0) + (G.side === 'b' && !G.base ? 1 : 0)) + b('flip', 'Flip board') +
-      (G.drill ? b('new', 'Restart') : b('quit', this.quit ? 'Really resign?' : 'Resign'));
+    else row.innerHTML = b('hint', t(this.hinted ? 'showMove' : 'hint'), false, !mine) + b('undo', t('takeBack'), false, !!this.pend || G.moves.length <= (G.base || 0) + (G.side === 'b' && !G.base ? 1 : 0)) + b('flip', t('flip')) +
+      (G.drill ? b('new', t('restart')) : b('quit', t(this.quit ? 'resignSure' : 'resign')));
   }
 
   act(what, el) {
@@ -143,11 +143,11 @@ class PlayView {
     if (what === 'hint') return this.hint();
     if (what === 'undo') return this.undo();
     if (what === 'keep') { const p = this.pend; this.pend = null; return this.commit(p.before, p.m, p.j, true); }
-    if (what === 'retake') { this.g.undo(); this.pend = null; this.said = 'Good decision. Have another look.'; this.paint(); return this.turn(); }
+    if (what === 'retake') { this.g.undo(); this.pend = null; this.said = t('retaken'); this.paint(); return this.turn(); }
     if (what === 'quit') {
       if (!this.quit) { this.quit = true; this.buttons(); setTimeout(() => { if (this.quit && this.side.isConnected && !G.over) { this.quit = false; this.buttons(); } }, 4000); return; }
       this.tok++; this.pend = null;
-      return this.finish({ res: 'loss', text: 'You resigned.' });
+      return this.finish({ res: 'loss', key: 'overResign' });
     }
     if (what === 'new') return G.drill ? this.open({ ...G, moves: [], slips: [], over: null }) : this.setup();
     if (what === 'retry') return this.retry();
@@ -164,10 +164,10 @@ class PlayView {
   async turn() {
     const { g, G } = this, tok = ++this.tok, st = g.status();
     this.hinted = 0;
-    if (st.over) return this.finish(st.mate ? { res: g.side() === G.side ? 'loss' : 'win', text: g.side() === G.side ? 'Checkmate. You lost this one.' : 'Checkmate. You won!' } : { res: 'draw', text: `A draw by ${st.draw}.` });
+    if (st.over) return this.finish(st.mate ? { res: g.side() === G.side ? 'loss' : 'win', key: g.side() === G.side ? 'overLoss' : 'overWin' } : { res: 'draw', key: { stalemate: 'drawStale', 'insufficient material': 'drawFew', 'threefold repetition': 'drawRep' }[st.draw] || 'draw50' });
     if (g.side() !== G.side) {
       this.busy = true;
-      this.speak(this.said, `${G.drill ? 'The computer' : RIVALS[G.level - 1].name} is thinking…`);
+      this.speak(this.said, t('thinking', { name: G.drill ? t('computer') : COURSE.rivals[G.level - 1].name }));
       this.buttons();
       const [mv] = await Promise.all([this.reply(), wait(650)]);
       if (tok !== this.tok) return;
@@ -190,19 +190,19 @@ class PlayView {
     const { g, G } = this;
     if (g.checked() || (n && G.coach)) return n.text;
     if (G.drill) return '';
-    if (!G.coach) return 'Your move.';
+    if (!G.coach) return t('advMove');
     if (g.log.length < 24) {
       const todo = COACH.goals(g, G.side).find(x => !x.ok), can = g.moves().some(m => m.castle);
-      if (can) return 'You can castle now. That is usually a good idea.';
-      if (todo && todo.id === 'centre') return 'First goal: put a pawn in the centre.';
+      if (can) return t('advCastle');
+      if (todo && todo.id === 'centre') return t('advCentre');
       if (todo && todo.id === 'knights') {
         const home = G.side === 'w' ? '1' : '8', left = ['b', 'g'].filter(f => { const p = g.get(f + home); return p && p.type === 'n' && p.color === G.side; });
-        return left.length > 1 ? 'Next goal: bring out your knights, toward the centre.' : `Next goal: bring out your other knight, the one on ${left[0]}${home}.`;
+        return left.length > 1 ? t('advKnights') : t('advKnight', { sq: left[0] + home });
       }
-      if (todo && todo.id === 'bishops') return 'Next goal: bring out a bishop.';
-      if (todo) return 'Next goal: clear the squares between king and rook, then castle.';
+      if (todo && todo.id === 'bishops') return t('advBishop');
+      if (todo) return t('advClear');
     }
-    return 'Your move. Look at checks first, then captures, then threats.';
+    return t('advThink');
   }
   async reply() {
     const { G } = this;
@@ -232,22 +232,22 @@ class PlayView {
       this.busy = false;
       if (r.arrow) this.board.mark({ arrows: [r.arrow] });
       APP.sound('bad');
-      this.speak(`Careful with ${m.san}.`, r.text, 'warn', '<div class="row"><button type="button" class="btn main" data-do="retake">Take it back</button><button type="button" class="btn" data-do="keep">Play it anyway</button></div>');
+      this.speak(t('careful', { san: m.san }), r.text, 'warn', `<div class="row"><button type="button" class="btn main" data-do="retake">${t('retake')}</button><button type="button" class="btn" data-do="keep">${t('keepIt')}</button></div>`);
       return this.buttons();
     }
     this.commit(before, m, j, slip);
   }
   commit(before, m, j, slip) {
     const { G } = this;
-    if (slip) G.slips.push({ ply: G.moves.length, fen: before.fen(), san: m.san, best: j.best.san, why: COACH.explain(before, j.best.san), loss: j.loss });
+    if (slip) G.slips.push({ ply: G.moves.length, fen: before.fen(), san: m.san, best: j.best.san, loss: j.loss });
     G.moves.push(m.san);
     this.save();
     const missed = j && j.best.score > ENGINE.MATE - 6 && j.mine.score < ENGINE.MATE - 100;
     if (!j || !G.coach) this.said = '';
-    else if (missed) this.said = `${m.san} is fine, but you had a checkmate starting with ${j.best.san}.`;
-    else if (slip) this.said = `You played ${m.san}. ${j.best.san} was the better choice.`;
-    else if (j.loss < 35) this.said = `${m.san} is a good move. ${COACH.explain(before, m.san)}`;
-    else this.said = `${m.san} is playable. ${j.best.san} was a little stronger. ${COACH.explain(before, j.best.san)}`;
+    else if (missed) this.said = t('moveMissed', { san: m.san, best: j.best.san });
+    else if (slip) this.said = t('moveSlip', { san: m.san, best: j.best.san });
+    else if (j.loss < 35) this.said = t('moveGood', { san: m.san, why: COACH.explain(before, m.san) });
+    else this.said = t('moveOk', { san: m.san, best: j.best.san, why: COACH.explain(before, j.best.san) });
     this.paint();
     this.turn();
   }
@@ -259,10 +259,10 @@ class PlayView {
     const m = g.clone().move(b.san);
     if (!this.hinted++) {
       this.board.mark({ glow: [m.from], arrows: [] });
-      this.speak('', `Look at your ${COACH.NAMES[m.piece]} on ${m.from}. Where would it do the most good?`);
+      this.speak('', t('hintLook', { p: pc(m.piece), from: m.from }));
     } else {
       this.board.mark({ glow: [], arrows: [[m.from, m.to]] });
-      this.speak('', `Play ${m.san}. ${COACH.explain(g, m.san)}`);
+      this.speak('', t('hintPlay', { san: m.san, why: COACH.explain(g, m.san) }));
     }
     this.buttons();
   }
@@ -272,7 +272,7 @@ class PlayView {
     if (this.busy && g.log.length > G.moves.length) g.undo();       // move still being judged
     else do { g.undo(); G.moves.pop(); } while (G.moves.length > floor && g.side() !== G.side);
     G.slips = G.slips.filter(s => s.ply < G.moves.length);
-    this.busy = false; this.view = null; this.said = 'Move taken back.';
+    this.busy = false; this.view = null; this.said = t('undone');
     this.save();
     this.paint();
     this.turn();
@@ -292,26 +292,28 @@ class PlayView {
     this.review();
   }
   top() { return [...this.G.slips].sort((a, b) => b.loss - a.loss).slice(0, 3).sort((a, b) => a.ply - b.ply); }
+  why(s) { return COACH.explain(new Chess(s.fen), s.best); }
   review() {
     const { G } = this, slips = this.top(), next = G.over.res === 'win' && APP.after(G.drill ? G.drill.id : 'rival-' + G.level);
-    const second = G.drill ? (G.over.res === 'win' ? `It took ${Math.ceil(G.moves.length / 2)} moves.` : 'Restart and follow the steps below.')
-      : slips.length ? 'These moments mattered most. Practise them once and they will stick.'
-        : G.slips.length || !G.moves.length ? '' : 'No big mistakes in this game.';
-    this.speak(G.over.text, second, '', `
-      ${!G.drill && slips.length ? `<ul class="slips" style="margin-top:12px">${slips.map(s => `<li><span>Move ${(s.ply >> 1) + 1}: you played ${s.san}. Better was <strong>${s.best}</strong>. ${s.why}</span></li>`).join('')}</ul>` : ''}
-      <div class="row">${!G.drill && slips.length ? '<button type="button" class="btn main" data-do="retry">Practise these moments</button>' : ''}
-      <button type="button" class="btn ${slips.length || next ? '' : 'main'}" data-do="new">${G.drill ? 'Do it again' : 'New game'}</button>
-      ${next ? `<a class="btn ${slips.length && !G.drill ? '' : 'main'}" href="${next.hash}">Next: ${next.title}</a>` : ''}</div>`);
+    const second = G.drill ? (G.over.res === 'win' ? t('took', { n: Math.ceil(G.moves.length / 2) }) : t('drillAgain'))
+      : slips.length ? t('moments')
+        : G.slips.length || !G.moves.length ? '' : t('noSlips');
+    // Games saved before translations existed carry finished English text instead of a key.
+    this.speak(G.over.key ? t(G.over.key) : G.over.text, second, '', `
+      ${!G.drill && slips.length ? `<ul class="slips" style="margin-top:12px">${slips.map(s => `<li><span>${t('slip', { n: (s.ply >> 1) + 1, san: s.san, best: s.best, why: this.why(s) })}</span></li>`).join('')}</ul>` : ''}
+      <div class="row">${!G.drill && slips.length ? `<button type="button" class="btn main" data-do="retry">${t('practiseThese')}</button>` : ''}
+      <button type="button" class="btn ${slips.length || next ? '' : 'main'}" data-do="new">${t(G.drill ? 'again' : 'newGame')}</button>
+      ${next ? `<a class="btn ${slips.length && !G.drill ? '' : 'main'}" href="${next.hash}">${t('nextUp', { title: next.title })}</a>` : ''}</div>`);
   }
   // Turn the biggest mistakes of this game into a small lesson.
   retry() {
     const G = this.G, steps = this.top().map(s => ({
-      t: 'move', judge: true, fen: s.fen, best: strip(s.best), say: `Move ${(s.ply >> 1) + 1}. You played ${s.san} here. Find something better.`,
-      hint: `Look at your ${COACH.NAMES[new Chess(s.fen).move(s.best).piece]}.`, done: s.why || 'Exactly.'
+      t: 'move', judge: true, fen: s.fen, best: strip(s.best), say: t('retrySay', { n: (s.ply >> 1) + 1, san: s.san }),
+      hint: t('retryHint', { p: pc(new Chess(s.fen).move(s.best).piece) }), done: this.why(s) || t('exactly')
     }));
     this.destroy();
-    APP.view = new LessonView(this.host, { id: 'retry', stage: 'tactics', title: 'Moments from your game', steps }, {
-      back: '#play', backText: 'New game', onEnd: () => { APP.view = new PlayView(this.host, {}); APP.view.open(G); }
+    APP.view = new LessonView(this.host, { id: 'retry', stage: 'tactics', title: t('retryTitle'), steps }, {
+      back: '#play', backText: t('newGame'), onEnd: () => { APP.view = new PlayView(this.host, {}); APP.view.open(G); }
     });
   }
 }

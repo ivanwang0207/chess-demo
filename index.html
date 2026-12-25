@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>First Moves chess</title>
-<meta name="claude:search" content="An interactive chess course for complete beginners. Learners move pieces on a live board through step-by-step lessons on the rules, opening trainers, tactics puzzles and checkmate drills, then play full games against four computer opponents with a coach that warns about blunders. Teal and coral, large chessboard beside short instructions. Also: chess tutor, learn chess app, chess trainer.">
+<meta name="claude:search" content="An interactive chess course for complete beginners. Learners move pieces on a live board through step-by-step lessons on the rules, opening trainers, tactics puzzles and checkmate drills, then play full games against four computer opponents with a coach that warns about blunders. In English, Traditional Chinese and Polish. Teal and coral, large chessboard beside short instructions. Also: chess tutor, learn chess app, chess trainer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
@@ -12,11 +12,12 @@
 <body>
 <header class="bar">
   <a class="brand" href="#home"><span id="mark"></span><span class="wordmark">First Moves</span></a>
-  <nav aria-label="Main">
-    <a href="#home" data-nav="home">Path</a>
-    <a href="#play" data-nav="play">Play</a>
-    <a href="#guide" data-nav="guide">Guide</a>
+  <nav >
+    <a href="#home" data-nav="home" data-t="path">Path</a>
+    <a href="#play" data-nav="play" data-t="play">Play</a>
+    <a href="#guide" data-nav="guide" data-t="guide">Guide</a>
   </nav>
+  <select id="lang" aria-label="Language"></select>
   <button type="button" id="sound" class="ghost" aria-label="Sound"></button>
 </header>
 <main id="app"><p class="boot">Setting up the board…</p></main>
@@ -24,8 +25,12 @@
 <script src="js/ai.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/content.js"></script>
+<script src="js/lang/en.js"></script>
+<script src="js/lang/zh.js"></script>
+<script src="js/lang/pl.js"></script>
+<script src="js/i18n.js"></script>
 <script>
-  const RULES = ChessRules(), Chess = RULES.Chess, COACH = ChessCoach(RULES), ENGINE = makeEngine(RULES);
+  const RULES = ChessRules(), Chess = RULES.Chess, COACH = ChessCoach(RULES, t, tList, pc), ENGINE = makeEngine(RULES);
 </script>
 <script src="js/pieces.js"></script>
 <script src="js/board.js"></script>

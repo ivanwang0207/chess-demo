@@ -1,6 +1,6 @@
 // Proves the teaching content: legal positions, legal lines, shortest routes, sound puzzles and openings.
 const rules = require('../js/engine.js')();
-const ai = require('../js/ai.js')(rules), coach = require('../js/coach.js')(rules);
+const ai = require('../js/ai.js')(rules), coach = require('../js/coach.js')(rules, k => k, a => a.join(), k => k);
 const { LESSONS, OPENINGS, STAGES, DRILLS, BOOK, START_FEN } = require('../js/content.js');
 const { Chess } = rules;
 // --part=i/n runs every n-th item, so tests/run.js can spread the work over several processes.

@@ -6,7 +6,7 @@ class Board {
     this.flipped = false;
     this.sel = null;
     this.live = {};
-    host.innerHTML = `<div class="board" role="group" aria-label="Chess board"><div class="sqs"></div><div class="pcs"></div>
+    host.innerHTML = `<div class="board" role="group" aria-label="${t('boardLabel')}"><div class="sqs"></div><div class="pcs"></div>
       <svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg></div>`;
     this.el = host.firstElementChild;
     this.sqs = this.el.querySelector('.sqs');
@@ -92,8 +92,7 @@ class Board {
       b.className = [dark ? 'dk' : 'lt', has('last') && 'last', has('warn') && 'warn', has('glow') && 'glow', has('stars') && 'star',
         m.check === n && 'chk', this.sel === n && 'sel', dests.includes(n) && (p ? 'take' : 'go'),
         p && this.hooks.canMove && this.hooks.canMove(n) && 'mine'].filter(Boolean).join(' ');
-      const kind = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-      b.setAttribute('aria-label', n + (p ? `, ${p.code[0] === 'w' ? 'white' : 'black'} ${kind[p.code[1]]}` : has('stars') ? ', star' : '') + (dests.includes(n) ? ', can move here' : ''));
+      b.setAttribute('aria-label', n + (p ? `, ${wordOf(pc(p.code[1]), p.code[0])}` : has('stars') ? `, ${t('star')}` : '') + (dests.includes(n) ? `, ${t('canGo')}` : ''));
       b.setAttribute('aria-pressed', this.sel === n);
     }
     this.svg.innerHTML = (m.arrows || []).map(([a, z, kind = 'tip']) => {
@@ -174,9 +173,9 @@ class Board {
       const box = document.createElement('div');
       box.className = 'promo';
       box.setAttribute('role', 'dialog');
-      box.setAttribute('aria-label', 'Choose a piece for your pawn');
-      box.innerHTML = `<p>Your pawn made it across. Turn it into:</p><div>${[['q', 'Queen'], ['r', 'Rook'], ['b', 'Bishop'], ['n', 'Knight']]
-        .map(([t, l]) => `<button type="button" data-t="${t}">${pieceSvg(color + t)}${l}</button>`).join('')}</div>`;
+      box.setAttribute('aria-label', t('promoLabel'));
+      box.innerHTML = `<p>${t('promoAsk')}</p><div>${['q', 'r', 'b', 'n']
+        .map(k => `<button type="button" data-t="${k}">${pieceSvg(color + k)}${LANGS[LANG].guide.pieces[k][0]}</button>`).join('')}</div>`;
       box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { box.remove(); done(b.dataset.t); } });
       this.el.append(box);
       box.querySelector('button').focus();
