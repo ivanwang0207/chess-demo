@@ -1,16 +1,27 @@
 // Real games against the computer, with a coach that warns, explains and reviews.
 class PlayView {
-  constructor(host, { level, drill } = {}) {
+  constructor(host, { level, drill, mini } = {}) {
     this.host = host; this.tok = 0;
     this.onKey = e => this.key(e);
     addEventListener('keydown', this.onKey);
     const G = APP.store.game;
     if (drill) this.open({ start: drill.fen, moves: [], side: 'w', level: 4, coach: true, slips: [], drill });
+    else if (mini) {
+      const { game, beat } = this.slot(mini);
+      if (game && !game.over) this.open(game); else this.fresh(mini, Math.min(beat + 1, 4));
+    }
     else if (!level && G && !G.over) this.open(G);
     else this.setup(level);
   }
   destroy() { this.tok++; removeEventListener('keydown', this.onKey); }
-  save() { if (!this.G.drill) { APP.store.game = this.G; APP.save(); } }
+  save() {
+    if (this.G.drill) return;
+    if (this.G.mini) this.slot(this.G.mini).game = this.G; else APP.store.game = this.G;
+    APP.save();
+  }
+  // Mini-games keep their own unfinished game and the strongest opponent beaten so far.
+  slot(id) { return APP.store.mini[id] = APP.store.mini[id] || { beat: 0, game: null }; }
+  fresh(id, level) { this.open({ start: COURSE.games.find(m => m.id === id).fen, moves: [], side: 'w', level, coach: true, slips: [], mini: id }); }
 
   /* ---- New game screen ---- */
   setup(level) {
@@ -28,7 +39,8 @@ class PlayView {
         <span class="tile">${pieceSvg(r.icon)}</span><span><strong>${r.name}</strong><small>${r.text}</small></span><span class="tag ${st.wins[r.level] ? 'done' : ''}">${st.wins[r.level] ? t('beaten') : t('level', { n: r.level })}</span></label>`).join('')}</fieldset>
       <fieldset class="pick"><legend>${t('yourSide')}</legend><div class="seg">${seg('side', [['w', t('white')], ['b', t('black')], ['r', t('random')]], st.side)}</div></fieldset>
       <fieldset class="pick"><legend>${t('coachSet')}</legend><div class="seg">${seg('coach', [['on', t('on')], ['off', t('off')]], st.coach)}</div></fieldset>
-      <div class="row"><button class="btn main" id="start">${t('start')}</button></div></form>`;
+      <div class="row"><button class="btn main" id="start">${t('start')}</button></div></form>
+      <p class="note">${t('tryMini')} ${COURSE.games.map(m => `<a href="#${m.id}"><strong>${m.title}</strong></a>`).join(' ')}</p>`;
     side.querySelectorAll('[name=side]').forEach(i => i.addEventListener('change', () => { board.flip(i.value === 'b'); }));
     board.flip(st.side === 'b');
     const again = side.querySelector('[data-do=resume]');
@@ -55,16 +67,18 @@ class PlayView {
     }, '<div class="who" id="foe"></div>', '<div class="who" id="you"></div>');
     this.board = board; this.side = side;
     side.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) this.act(b.dataset.do, b); });
-    const r = COURSE.rivals[G.level - 1];
-    side.innerHTML = `<div class="crumb">${G.drill ? `<a href="#home">${t('path')}</a><span>${t('drill')}</span>` : `<span>${r.vs}</span><span id="name"></span>`}</div>
-      ${G.drill ? `<h2>${G.drill.title}</h2>` : ''}
+    const r = COURSE.rivals[G.level - 1], task = G.drill || (G.mini && COURSE.games.find(m => m.id === G.mini)), beat = G.mini ? this.slot(G.mini).beat : 0;
+    side.innerHTML = `<div class="crumb">${task ? `<a href="#home">${t('path')}</a><span>${t(G.mini ? 'miniGame' : 'drill')}</span>` : `<span>${r.vs}</span><span id="name"></span>`}</div>
+      ${task ? `<h2>${task.title}</h2>` : ''}
       <div class="coach" id="coach"><span class="tile">${pieceSvg('wn')}</span><div aria-live="polite" id="words"></div></div>
-      ${G.drill ? `<ol class="tips">${G.drill.tips.map(t => `<li>${t}</li>`).join('')}</ol>` : '<ul class="goals" id="goals"></ul>'}
+      ${G.mini ? `<fieldset class="pick" id="foes"><legend>${t('opponent')}</legend><div class="seg">${COURSE.rivals.map(x => `<label><input type="radio" name="foe" id="foe-${x.level}" value="${x.level}" ${x.level === G.level ? 'checked' : ''}>${x.name}${x.level <= beat ? ` <span class="tag done" role="img" aria-label="${t('beaten')}">✓</span>` : ''}</label>`).join('')}</div></fieldset>` : ''}
+      ${task ? `<${G.mini ? 'ul' : 'ol'} class="tips">${task.tips.map(x => `<li>${x}</li>`).join('')}</${G.mini ? 'ul' : 'ol'}>` : '<ul class="goals" id="goals"></ul>'}
       <div class="row" id="acts"></div><div class="moves" id="moves" aria-label="${t('moves')}"></div>`;
+    side.querySelectorAll('[name=foe]').forEach(i => i.addEventListener('change', () => { this.fresh(G.mini, +i.value); this.side.querySelector('[name=foe]:checked').focus(); }));
     this.board.flip(G.side === 'b');
     this.save();
     this.paint(true);
-    if (!G.moves.length) this.said = t(G.drill ? 'drillStart' : G.side === 'w' ? 'youWhite' : 'youBlack');
+    if (!G.moves.length) this.said = t(G.drill ? 'drillStart' : G.mini ? 'pawnStart' : G.side === 'w' ? 'youWhite' : 'youBlack', r);
     if (G.over) this.review(); else this.turn();
   }
 
@@ -83,7 +97,8 @@ class PlayView {
     list.innerHTML = h || `<span style="grid-column:1/-1">${t('noMoves')}</span>`;
     const on = list.querySelector('.on');
     if (on) list.scrollTop = on.offsetTop - list.offsetTop - 80;
-    const goals = this.side.querySelector('#goals');
+    const goals = this.side.querySelector('#goals'), foes = this.side.querySelector('#foes');
+    if (foes) foes.style.display = g.log.length || G.over ? 'none' : '';
     if (goals) {
       const items = COACH.goals(g, G.side), hide = G.over || g.log.length > 30 || items.every(x => x.ok);
       goals.hidden = hide;
@@ -132,7 +147,7 @@ class PlayView {
     if (this.view !== null) row.innerHTML = b('live', t(G.over ? 'toEnd' : 'toGame'), true);
     else if (G.over) row.innerHTML = '';
     else row.innerHTML = b('hint', t(this.hinted ? 'showMove' : 'hint'), false, !mine) + b('undo', t('takeBack'), false, !!this.pend || G.moves.length <= (G.base || 0) + (G.side === 'b' && !G.base ? 1 : 0)) + b('flip', t('flip')) +
-      (G.drill ? b('new', t('restart')) : b('quit', t(this.quit ? 'resignSure' : 'resign')));
+      (G.drill || G.mini ? b('new', t('restart')) : b('quit', t(this.quit ? 'resignSure' : 'resign')));
   }
 
   act(what, el) {
@@ -149,6 +164,8 @@ class PlayView {
       this.tok++; this.pend = null;
       return this.finish({ res: 'loss', key: 'overResign' });
     }
+    if (what === 'new' && G.mini) return this.fresh(G.mini, G.level);
+    if (what === 'harder') return this.fresh(G.mini, G.level + 1);
     if (what === 'new') return G.drill ? this.open({ ...G, moves: [], slips: [], over: null }) : this.setup();
     if (what === 'retry') return this.retry();
   }
@@ -164,6 +181,7 @@ class PlayView {
   async turn() {
     const { g, G } = this, tok = ++this.tok, st = g.status();
     this.hinted = 0;
+    if (st.won) return this.finish(st.won === G.side ? { res: 'win', key: 'overCross' } : { res: 'loss', key: 'overCrossed' });
     if (st.over) return this.finish(st.mate ? { res: g.side() === G.side ? 'loss' : 'win', key: g.side() === G.side ? 'overLoss' : 'overWin' } : { res: 'draw', key: { stalemate: 'drawStale', 'insufficient material': 'drawFew', 'threefold repetition': 'drawRep' }[st.draw] || 'draw50' });
     if (g.side() !== G.side) {
       this.busy = true;
@@ -190,6 +208,7 @@ class PlayView {
     const { g, G } = this;
     if (g.checked() || (n && G.coach)) return n.text;
     if (G.drill) return '';
+    if (G.mini) return t('advPawn');
     if (!G.coach) return t('advMove');
     if (g.log.length < 24) {
       const todo = COACH.goals(g, G.side).find(x => !x.ok), can = g.moves().some(m => m.castle);
@@ -222,12 +241,12 @@ class PlayView {
     const before = g.clone(), m = g.move(want);
     APP.sound(m.captured ? 'take' : 'move');
     this.paint();
-    if (g.status().mate) return this.commit(before, m, null);
+    if (g.status().mate || g.won) return this.commit(before, m, null);
     const j = await ENGINE.ask({ cmd: 'judge', start: G.start, moves: [...G.moves], want: m.san });
     if (tok !== this.tok) return;
-    const slip = j.loss >= 150 && !(j.mine.score >= 600 && j.loss < 600);
+    // Every pawn counts in the pawn battle, so warn earlier there when there is a clear reason to give.
+    const r = refute(before, m.san, j.mine), slip = (j.loss >= 150 || (G.mini && j.loss >= 90 && !r.vague)) && !(j.mine.score >= 600 && j.loss < 600);
     if (slip && G.coach) {
-      const r = refute(before, m.san, j.mine);
       this.pend = { before, m, j };
       this.busy = false;
       if (r.arrow) this.board.mark({ arrows: [r.arrow] });
@@ -244,7 +263,7 @@ class PlayView {
     this.save();
     const missed = j && j.best.score > ENGINE.MATE - 6 && j.mine.score < ENGINE.MATE - 100;
     if (!j || !G.coach) this.said = '';
-    else if (missed) this.said = t('moveMissed', { san: m.san, best: j.best.san });
+    else if (missed) this.said = t(G.mini ? 'raceMissed' : 'moveMissed', { san: m.san, best: j.best.san });
     else if (slip) this.said = t('moveSlip', { san: m.san, best: j.best.san });
     else if (j.loss < 35) this.said = t('moveGood', { san: m.san, why: COACH.explain(before, m.san) });
     else this.said = t('moveOk', { san: m.san, best: j.best.san, why: COACH.explain(before, j.best.san) });
@@ -284,6 +303,7 @@ class PlayView {
     G.over = over; this.busy = false;
     if (over.res === 'win') {
       if (G.drill) APP.done(G.drill.id);
+      else if (G.mini) { const s = this.slot(G.mini); s.beat = Math.max(s.beat, G.level); APP.done(G.mini); }
       else { APP.store.wins[G.level] = (APP.store.wins[G.level] || 0) + 1; APP.done('rival-' + G.level); }
       APP.sound('good');
     }
@@ -294,15 +314,15 @@ class PlayView {
   top() { return [...this.G.slips].sort((a, b) => b.loss - a.loss).slice(0, 3).sort((a, b) => a.ply - b.ply); }
   why(s) { return COACH.explain(new Chess(s.fen), s.best); }
   review() {
-    const { G } = this, slips = this.top(), next = G.over.res === 'win' && APP.after(G.drill ? G.drill.id : 'rival-' + G.level);
+    const { G } = this, slips = this.top(), next = G.over.res === 'win' && APP.after(G.drill ? G.drill.id : G.mini || 'rival-' + G.level), harder = G.mini && G.over.res === 'win' && COURSE.rivals[G.level];
     const second = G.drill ? (G.over.res === 'win' ? t('took', { n: Math.ceil(G.moves.length / 2) }) : t('drillAgain'))
       : slips.length ? t('moments')
-        : G.slips.length || !G.moves.length ? '' : t('noSlips');
+        : G.slips.length || !G.moves.length ? '' : G.mini && G.over.res !== 'win' ? t('raceAgain') : t('noSlips');
     // Games saved before translations existed carry finished English text instead of a key.
     this.speak(G.over.key ? t(G.over.key) : G.over.text, second, '', `
       ${!G.drill && slips.length ? `<ul class="slips" style="margin-top:12px">${slips.map(s => `<li><span>${t('slip', { n: (s.ply >> 1) + 1, san: s.san, best: s.best, why: this.why(s) })}</span></li>`).join('')}</ul>` : ''}
       <div class="row">${!G.drill && slips.length ? `<button type="button" class="btn main" data-do="retry">${t('practiseThese')}</button>` : ''}
-      <button type="button" class="btn ${slips.length || next ? '' : 'main'}" data-do="new">${t(G.drill ? 'again' : 'newGame')}</button>
+      ${harder ? `<button type="button" class="btn" data-do="harder">${t('playNext', harder)}</button>` : `<button type="button" class="btn ${slips.length || next ? '' : 'main'}" data-do="new">${t(G.drill ? 'again' : 'newGame')}</button>`}
       ${next ? `<a class="btn ${slips.length && !G.drill ? '' : 'main'}" href="${next.hash}">${t('nextUp', { title: next.title })}</a>` : ''}</div>`);
   }
   // Turn the biggest mistakes of this game into a small lesson.
@@ -313,7 +333,7 @@ class PlayView {
     }));
     this.destroy();
     APP.view = new LessonView(this.host, { id: 'retry', stage: 'tactics', title: t('retryTitle'), steps }, {
-      back: '#play', backText: t('newGame'), onEnd: () => { APP.view = new PlayView(this.host, {}); APP.view.open(G); }
+      back: G.mini ? '#' + G.mini : '#play', backText: t('newGame'), onEnd: () => { APP.view = new PlayView(this.host, {}); APP.view.open(G); }
     });
   }
 }

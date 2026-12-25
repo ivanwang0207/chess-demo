@@ -195,6 +195,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seg label { flex: 1; text-align: center; padding: 10px 6px; font-weight: 600; cursor: pointer; min-height: 44px; }
 .seg label + label { border-left: 2px solid var(--rule); }
 .seg label:has(:checked) { background: var(--field); color: var(--on-field); }
+.seg label:has(:checked) .tag { color: inherit; }
 .coach { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--panel); border-radius: 14px; padding: 14px 16px 14px 12px; min-height: 104px; }
 .coach .tile { background: var(--sun); }
 .coach.warn { background: var(--bad-bg); }

@@ -1,6 +1,6 @@
 // Saved progress, sounds, page routing, the learning path and the guide.
 const APP = {
-  store: { v: 1, done: {}, at: {}, wins: {}, game: null, level: 1, side: 'w', coach: 'on', sound: true },
+  store: { v: 1, done: {}, at: {}, wins: {}, game: null, mini: {}, level: 1, side: 'w', coach: 'on', sound: true },
   view: null,
   save() { try { localStorage.setItem('first-moves-v1', JSON.stringify(this.store)); } catch (e) { /* storage blocked: progress lasts for this visit */ } },
   load(extra) {
@@ -18,6 +18,7 @@ const APP = {
     const C = COURSE, learn = l => ({ ...l, hash: '#learn-' + l.id });
     this.path = [
       ...C.lessons.filter(l => l.stage === 'rules').map(learn),
+      ...C.games.map(m => ({ ...m, hash: '#' + m.id })),
       ...C.lessons.filter(l => l.stage === 'openings').map(learn),
       ...C.openings.map(o => ({ ...o, id: 'opening-' + o.id, stage: 'openings', hash: '#opening-' + o.id })),
       ...C.lessons.filter(l => l.stage === 'tactics').map(learn),
@@ -77,10 +78,11 @@ const APP = {
     let nav = 'home';
     const [kind, ...rest] = h.split('-'), id = rest.join('-');
     const lesson = kind === 'learn' && COURSE.lessons.find(l => l.id === id), open = kind === 'opening' && COURSE.openings.find(o => o.id === id);
-    const drill = COURSE.drills.find(d => d.id === h), rival = kind === 'rival' && COURSE.rivals.find(r => r.level === +id);
+    const mini = COURSE.games.find(m => m.id === h), drill = COURSE.drills.find(d => d.id === h), rival = kind === 'rival' && COURSE.rivals.find(r => r.level === +id);
     if (lesson) { this.view = new LessonView(host, lesson); }
     else if (open) { this.view = new OpeningView(host, open); }
     else if (drill) { this.view = new PlayView(host, { drill }); }
+    else if (mini) { this.view = new PlayView(host, { mini: h }); }
     else if (h === 'play' || rival) { nav = 'play'; this.view = new PlayView(host, { level: rival && rival.level }); }
     else if (h === 'guide') { nav = 'guide'; guide(host); }
     else home(host);
