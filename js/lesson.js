@@ -26,7 +26,7 @@ function refute(g, san, mine) {
   if (st.draw === 'stalemate') return { text: t('rStale', { foe }) };
   const reply = mine.line[1] && a.find(mine.line[1]) && a.clone().move(mine.line[1]);
   if (!reply) return { text: t('rStronger'), vague: true };
-  const race = g.race && mine.score < -ENGINE.MATE + 100;
+  const race = g.race && mine.score < -ENGINE.MATE + 100 && !mine.line[mine.line.length - 1].endsWith('#');
   const arrow = [reply.from, reply.to, 'bad'], v = { foe, san: reply.san, p: pc(reply.captured) };
   if (race) return { text: t(reply.promotion ? 'rCross' : 'rRace', v), arrow };
   if (reply.san.endsWith('#')) return { text: t('rMate', v), arrow };

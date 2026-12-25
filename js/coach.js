@@ -45,6 +45,7 @@ function ChessCoach(rules, t, tList, pc) {
     return all.filter(([n, p]) => p === color + 'p' && !foes.some(([f]) => Math.abs(f.charCodeAt(0) - n.charCodeAt(0)) < 2 && (f[1] - n[1]) * up > 0))
       .map(([n]) => ({ at: n, left: up > 0 ? 8 - n[1] : n[1] - 1 })).sort((a, b) => a.left - b.left);
   }
+  const pawnsOnly = g => Object.values(g.pieces()).every(p => 'kp'.includes(p[1]));
   const far = (a, b) => Math.max(Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), Math.abs(a[1] - b[1]));
 
   // Why a move is good, in one or two sentences. `g` is the position before the move.
@@ -83,7 +84,7 @@ function ChessCoach(rules, t, tList, pc) {
       else if (m.piece === 'k' && threat && far(m.to, threat.at) < far(m.from, threat.at)) said.push(t('xChase', { sq: threat.at }));
     }
     if (said.length) return said.slice(0, 2).join(t('gap'));
-    if (g.race) {
+    if (g.race && pawnsOnly(g)) {
       const middle = n => Math.min(...['d4', 'e4', 'd5', 'e5'].map(c => far(n, c)));
       if (m.piece === 'p') return hanging(a, me).length ? '' : t('xPawn');
       return g.checked() ? t('xSafe', { p }) : t(middle(m.to) < middle(m.from) ? 'xKingUp' : 'xKing');
@@ -91,7 +92,7 @@ function ChessCoach(rules, t, tList, pc) {
     const home = me === 'w' ? '1' : '8';
     if ((m.piece === 'n' || m.piece === 'b') && m.from[1] === home) return t('xDevelop', { p });
     if (m.piece === 'p' && ['d4', 'e4', 'd5', 'e5'].includes(m.to)) return t('xCentre');
-    if (m.piece === 'p' && g.full < 9 && 'de'.includes(m.to[0])) return t('xSupport');
+    if (m.piece === 'p' && g.full < 9 && 'de'.includes(m.to[0]) && a.pieces()[(m.to[0] === 'e' ? 'f' : 'c') + home] === me + 'b') return t('xSupport');
     if (m.piece === 'r') return t('xRook');
     if (m.piece === 'k') return t('xKing');
     if (m.piece === 'p') return t('xPawn');
@@ -125,22 +126,22 @@ function ChessCoach(rules, t, tList, pc) {
     }
     const mine = hanging(g, color)[0], theirs = hanging(g, other(color))[0];
     // With only pawns around, taking first is better than protecting.
-    if (mine && (!theirs || (g.race ? mine.loss > theirs.loss : mine.loss >= theirs.loss))) {
+    if (mine && (!theirs || (g.race && pawnsOnly(g) ? mine.loss > theirs.loss : mine.loss >= theirs.loss))) {
       const by = g.get(mine.by[0]);
       return {
         kind: 'warn', squares: [mine.at],
         text: t('nDanger', { p: pc(mine.type), sq: mine.at, by: pc(by.type), from: mine.by[0] }) + t('gap') + t(mine.guarded ? 'nGuarded' : 'nLoose')
       };
     }
-    if (theirs) return { kind: 'good', text: t(g.race ? 'nWinPawn' : 'nWin', { foe: other(color) }) };
+    if (theirs) return { kind: 'good', text: t(g.race && theirs.type === 'p' ? 'nWinPawn' : 'nWin', { foe: other(color) }) };
     if (g.race) {
-      const [us] = runners(g, color), [foe] = runners(g, other(color));
-      if (foe && (!us || foe.left < us.left)) return { kind: 'warn', squares: [foe.at], text: t('nRunner', { sq: foe.at }) };
-      if (us) return { kind: 'good', text: t('nFree', { sq: us.at }) };
+      const [us] = runners(g, color), [foe] = runners(g, other(color)), more = pawnsOnly(g) ? '' : 'Any';
+      if (foe && (!us || foe.left < us.left)) return { kind: 'warn', squares: [foe.at], text: t('nRunner' + more, { sq: foe.at }) };
+      if (us) return { kind: 'good', text: t('nFree' + more, { sq: us.at }) };
     }
     return null;
   }
 
-  return { WORTH, exchange, hanging, explain, goals, notice };
+  return { WORTH, exchange, hanging, explain, goals, notice, pawnsOnly };
 }
 if (typeof module !== 'undefined') module.exports = ChessCoach;

@@ -40,14 +40,14 @@ function ChessAI(rules) {
       if (!bm && !bp && wm >= 500) score += edge(g.kb) * 14 - gap(g.kw, g.kb) * 9;
       if (!wm && !wp && bm >= 500) score -= edge(g.kw) * 14 - gap(g.kw, g.kb) * 9;
     }
-    return (g.race ? score + racers(g) : score) * g.turn;
+    return (g.race ? score + racers(g, wm, bm) : score) * g.turn;
   }
 
-  // Pawn battle: a pawn no enemy pawn can stop is worth more the closer it gets,
-  // and close to a win when the enemy king is too far away to catch it.
+  // Mini-games: a pawn no enemy pawn can stop is worth more the closer it gets, and close to a win when
+  // the enemy has only a king left and he is too far away. Other enemy pieces (wm, bm) can still stop it.
   const RUN = [0, 220, 130, 80, 50, 30, 20];
   const steps = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 4) - (b >> 4)));
-  function racers(g) {
+  function racers(g, wm, bm) {
     const b = g.b;
     let score = 0;
     const eta = { 1: 99, [-1]: 99 };
@@ -62,7 +62,9 @@ function ChessAI(rules) {
       }
       if (!clear) continue;
       const left = us > 0 ? 7 - (s >> 4) : s >> 4, moves = Math.min(left, 5);
-      score += us * RUN[left];
+      const guards = us > 0 ? bm : wm;
+      score += us * RUN[left] / (guards ? 2 : 1);
+      if (guards) continue;
       const goal = us > 0 ? 112 + (s & 7) : s & 7, k = us > 0 ? g.kb : g.kw;
       const free = g.turn === us ? moves - 1 : moves;       // enemy king moves before the pawn arrives
       if (open && Math.min(steps(k, goal), steps(k, goal - 16 * us)) > free) eta[us] = Math.min(eta[us], moves * 2 - (g.turn === us ? 1 : 0));
